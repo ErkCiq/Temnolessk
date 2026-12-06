@@ -2,7 +2,6 @@ using System;
 
 namespace Temnolessk.Battle
 {
-    // Чистый C#-класс без Unity: его можно тестировать отдельно.
     public class Fighter
     {
         public string Name;

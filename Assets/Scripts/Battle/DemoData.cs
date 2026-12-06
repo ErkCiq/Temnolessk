@@ -3,8 +3,6 @@ using UnityEngine;
 
 namespace Temnolessk.Battle
 {
-    // Стартовые данные «из коробки», чтобы бой запустился сразу.
-    // Позже заменяются ассетами CardData / EnemyData, созданными в редакторе.
     public static class DemoData
     {
         static CardData Card(string title, CardType type, Zone zone, Stat stat, int dc, int value,
@@ -32,7 +30,6 @@ namespace Temnolessk.Battle
             };
         }
 
-        // Ночь 1: вампир-убийца низшего ранга
         public static EnemyData VampireAssassin()
         {
             var e = ScriptableObject.CreateInstance<EnemyData>();

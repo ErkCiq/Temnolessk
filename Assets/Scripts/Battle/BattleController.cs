@@ -6,7 +6,6 @@ using UnityEngine.UI;
 
 namespace Temnolessk.Battle
 {
-    // Связывает BattleLogic с экраном. Вешается на пустой объект BattleController в сцене боя.
     public class BattleController : MonoBehaviour
     {
         [Header("Данные (если пусто — берутся демо-данные)")]
@@ -21,7 +20,7 @@ namespace Temnolessk.Battle
         [SerializeField] TMP_Text diceText;
         [SerializeField] Slider playerHpBar;
         [SerializeField] Slider enemyHpBar;
-        [SerializeField] Transform handPanel;     // Horizontal Layout Group
+        [SerializeField] Transform handPanel;
         [SerializeField] CardButton cardPrefab;
         [SerializeField] Button endTurnButton;
 
@@ -59,13 +58,12 @@ namespace Temnolessk.Battle
             playerHpBar.value = logic.Player.Hp;
             enemyHpBar.value = logic.Enemy.Hp;
 
-            // Пересобираем руку
             for (int i = handPanel.childCount - 1; i >= 0; i--)
                 Destroy(handPanel.GetChild(i).gameObject);
 
             foreach (var card in logic.Hand)
             {
-                var c = card; // копия для замыкания
+                var c = card;
                 var btn = Instantiate(cardPrefab, handPanel);
                 btn.Setup(c, logic.CanPlay(c), () => logic.PlayCard(c));
             }
@@ -75,7 +73,6 @@ namespace Temnolessk.Battle
 
         void ShowRoll(RollResult r)
         {
-            // Сюда позже — анимация кубика (Animator / DOTween)
             diceText.text = "d20: " + r.roll + (r.bonus != 0 ? " + " + r.bonus : "") + " = " + r.Total;
         }
 
@@ -88,7 +85,6 @@ namespace Temnolessk.Battle
 
         void EndBattle(BattleOutcome outcome)
         {
-            // Результат для сюжета: сюда же можно записать остаток HP в GameState
             if (outcome == BattleOutcome.Win) onWin.Invoke();
             else onLose.Invoke();
         }

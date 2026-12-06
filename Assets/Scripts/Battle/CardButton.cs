@@ -5,7 +5,6 @@ using UnityEngine.UI;
 
 namespace Temnolessk.Battle
 {
-    // Висит на префабе карты: Button + два текста (название и описание).
     public class CardButton : MonoBehaviour
     {
         [SerializeField] Button button;

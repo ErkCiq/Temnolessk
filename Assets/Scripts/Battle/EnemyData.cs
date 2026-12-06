@@ -7,14 +7,13 @@ namespace Temnolessk.Battle
     public class IntentData
     {
         public string text = "Вампир заносит когти над головой";
-        public Zone zone = Zone.Head;     // None — действие без удара (передышка)
+        public Zone zone = Zone.Head;
         public int damage = 5;
         public IntentEffect effect = IntentEffect.None;
-        public int effectValue = 0;        // сколько лечит / на сколько усиливает
-        public int weight = 1;             // вес при случайном выборе
+        public int effectValue = 0;
+        public int weight = 1;
     }
 
-    // Враг. Create → Temnolessk → Enemy.
     [CreateAssetMenu(fileName = "Enemy", menuName = "Temnolessk/Enemy")]
     public class EnemyData : ScriptableObject
     {

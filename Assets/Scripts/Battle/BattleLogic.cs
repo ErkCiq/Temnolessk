@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace Temnolessk.Battle
 {
-    // Результат одного броска — UI показывает его анимацией кубика.
     public struct RollResult
     {
         public int roll, bonus, dc;
@@ -11,8 +10,6 @@ namespace Temnolessk.Battle
         public int Total { get { return roll + bonus; } }
     }
 
-    // Вся логика боя. Ничего не знает про кнопки и экраны —
-    // поэтому её можно прогнать в тестах тысячу раз и проверить баланс.
     public class BattleLogic
     {
         public const int HandSize = 3;
@@ -26,20 +23,19 @@ namespace Temnolessk.Battle
         public int ActionPoints { get; private set; }
         public int Turn { get; private set; }
 
-        public event Action<string> OnLog;          // строка в журнал боя
-        public event Action<RollResult> OnRoll;     // для анимации d20
-        public event Action OnStateChanged;         // перерисовать UI
+        public event Action<string> OnLog;
+        public event Action<RollResult> OnRoll;
+        public event Action OnStateChanged;
         public event Action<BattleOutcome> OnBattleEnd;
 
         readonly List<CardData> deck;
         readonly HashSet<CardData> burned = new HashSet<CardData>();
 
-        // Состояние текущего хода
-        Zone fullBlock = Zone.None;   // зона, закрытая успешной защитой
-        Zone halfBlock = Zone.None;   // зона, закрытая проваленной защитой (урон пополам)
-        int enemyWeaken;              // ослабление удара врага в этом ходу
-        int enemyEmpower;             // усиление после передышки (переносится на следующий ход)
-        int handPenalty;              // карт меньше на следующем ходу (сбили с ног)
+        Zone fullBlock = Zone.None;
+        Zone halfBlock = Zone.None;
+        int enemyWeaken;
+        int enemyEmpower;
+        int handPenalty;
 
         public BattleLogic(Fighter player, EnemyData enemy, List<CardData> deck)
         {
@@ -60,7 +56,6 @@ namespace Temnolessk.Battle
             }
         }
 
-        // ---------- 1. Начало хода: намерение врага + добор ----------
         public void StartTurn()
         {
             Turn++;
@@ -94,7 +89,6 @@ namespace Temnolessk.Battle
         {
             Hand.Clear();
             var pool = deck.FindAll(c => !burned.Contains(c));
-            // Перемешивание Фишера–Йетса
             for (int i = pool.Count - 1; i > 0; i--)
             {
                 int j = Dice.Range(0, i + 1);
@@ -103,7 +97,6 @@ namespace Temnolessk.Battle
             for (int i = 0; i < count && i < pool.Count; i++) Hand.Add(pool[i]);
         }
 
-        // ---------- 2–4. Игрок разыгрывает карту ----------
         public bool CanPlay(CardData card)
         {
             return Outcome == BattleOutcome.None && Hand.Contains(card) && ActionPoints >= card.cost;
@@ -185,11 +178,12 @@ namespace Temnolessk.Battle
 
         void ResolveItem(CardData card)
         {
+            int hpBefore = Player.Hp;
             Player.Heal(card.value);
-            Log(card.title + ": +" + card.value + " здоровья.");
+            int healed = Player.Hp - hpBefore;
+            Log(card.title + ": +" + healed + " здоровья.");
         }
 
-        // ---------- 5. Ход врага ----------
         public void EndTurn()
         {
             if (Outcome != BattleOutcome.None) return;
@@ -197,9 +191,11 @@ namespace Temnolessk.Battle
 
             if (it.effect == IntentEffect.Rest)
             {
+                int hpBefore = Enemy.Hp;
                 Enemy.Heal(it.effectValue);
+                int healed = Enemy.Hp - hpBefore;
                 enemyEmpower = it.effectValue;
-                Log(Enemy.Name + " восстанавливает " + it.effectValue + " здоровья. Следующий удар будет сильнее.");
+                Log(Enemy.Name + " восстанавливает " + healed + " здоровья. Следующий удар будет сильнее.");
             }
             else
             {
@@ -217,10 +213,13 @@ namespace Temnolessk.Battle
                     handPenalty = 1;
                     Log("Вас сбили с ног: на следующем ходу на одну карту меньше.");
                 }
+
                 if (dmg > 0 && it.effect == IntentEffect.Drain)
                 {
+                    int hpBefore = Enemy.Hp;
                     Enemy.Heal(dmg);
-                    Log(Enemy.Name + " пьёт кровь и восстанавливает " + dmg + " здоровья.");
+                    int healed = Enemy.Hp - hpBefore;
+                    Log(Enemy.Name + " пьёт кровь и восстанавливает " + healed + " здоровья.");
                 }
             }
 
@@ -228,13 +227,13 @@ namespace Temnolessk.Battle
             if (!CheckEnd()) StartTurn();
         }
 
+
         static bool Covers(Zone block, Zone target)
         {
             if (block == Zone.None || target == Zone.None) return false;
             return block == Zone.Any || block == target;
         }
 
-        // ---------- 6. Конец боя ----------
         bool CheckEnd()
         {
             var o = Outcome;

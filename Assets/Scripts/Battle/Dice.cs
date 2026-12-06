@@ -2,7 +2,6 @@ using System;
 
 namespace Temnolessk.Battle
 {
-    // Все броски в одном месте: легко зафиксировать seed для тестов.
     public static class Dice
     {
         static Random rng = new Random();
