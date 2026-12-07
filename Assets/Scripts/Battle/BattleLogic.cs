@@ -95,6 +95,14 @@ namespace Temnolessk.Battle
                 var t = pool[i]; pool[i] = pool[j]; pool[j] = t;
             }
             for (int i = 0; i < count && i < pool.Count; i++) Hand.Add(pool[i]);
+            if (CurrentIntent.effect == IntentEffect.Rest
+                && Hand.Count > 0
+                && !Hand.Exists(card => card.type == CardType.Attack))
+            {
+                var attack = pool.Find(card => card.type == CardType.Attack);
+                if (attack != null)
+                    Hand[Hand.Count - 1] = attack;
+            }
         }
 
         public bool CanPlay(CardData card)
@@ -161,7 +169,8 @@ namespace Temnolessk.Battle
             }
             if (r.success)
             {
-                fullBlock = card.zone;
+                if (Covers(card.zone, CurrentIntent.zone))
+                    fullBlock = card.zone;
                 Log(card.title + ": " + r.Total + " ≥ " + r.dc + " — защита (" + ZoneNames.Ru(card.zone) + ") готова.");
                 if (r.crit)
                 {
@@ -171,7 +180,8 @@ namespace Temnolessk.Battle
             }
             else
             {
-                if (fullBlock == Zone.None) halfBlock = card.zone;
+                if (fullBlock == Zone.None && Covers(card.zone, CurrentIntent.zone))
+                    halfBlock = card.zone;
                 Log(card.title + ": " + r.Total + " < " + r.dc + " — защита сработает лишь наполовину.");
             }
         }

@@ -49,13 +49,13 @@ namespace Temnolessk.Battle
             endTurnButton.onClick.AddListener(() => logic.EndTurn());
             playerHpBar.maxValue = player.MaxHp;
             enemyHpBar.maxValue = logic.Enemy.MaxHp;
-
+            diceText.text = "";
             logic.StartTurn();
         }
 
         void Refresh()
         {
-            intentText.text = logic.CurrentIntent != null ? logic.CurrentIntent.text : "";
+            intentText.text = DescribeIntent(logic.CurrentIntent);
             actionPointsText.text = "Действия: " + logic.ActionPoints + "/" + BattleLogic.ActionsPerTurn;
             playerHpBar.value = logic.Player.Hp;
             enemyHpBar.value = logic.Enemy.Hp;
@@ -77,10 +77,39 @@ namespace Temnolessk.Battle
 
             endTurnButton.interactable = logic.Outcome == BattleOutcome.None;
         }
+        static string DescribeIntent(IntentData intent)
+        {
+            if (intent == null) return "";
 
+            string action = intent.effect == IntentEffect.Rest
+                ? "Передышка"
+                : intent.zone switch
+                {
+                    Zone.Head => "Удар в голову",
+                    Zone.Body => "Удар в корпус",
+                    Zone.Legs => "Удар по ногам",
+                    _ => "Атака"
+                };
+
+            return $"<size=36>{intent.text}</size>\n"
+                + $"<size=28><color=#F2C680>{action}</color></size>";
+        }
         void ShowRoll(RollResult r)
         {
-            diceText.text = "d20: " + r.roll + (r.bonus != 0 ? " + " + r.bonus : "") + " = " + r.Total;
+            string result = r.success ? "Успешный бросок" : "Неудачный бросок";
+            if (r.crit)
+                result = "Критический успех";
+            else if (r.fumble)
+                result = "Критический провал";
+
+            string color = r.success ? "#B7D6A1" : "#F2A6A6";
+            string modifier = r.bonus < 0 ? $"- {-(long)r.bonus}" : $"+ {r.bonus}";
+            string details = r.crit || r.fumble
+                ? $"d20: {r.roll}"
+                : $"d20: {r.roll} {modifier} = {r.Total} · Нужно {r.dc}+";
+
+            diceText.text = $"<size=42><color={color}>{result}</color></size>\n"
+                + $"<size=26>{details}</size>";
         }
 
         void AddLog(string line)
