@@ -92,6 +92,7 @@ namespace Temnolessk.Battle
 
         void EndBattle(BattleOutcome outcome)
         {
+            intentText.text = outcome == BattleOutcome.Win ? "Победа" : "Поражение";
             if (outcome == BattleOutcome.Win) onWin.Invoke();
             else onLose.Invoke();
         }
