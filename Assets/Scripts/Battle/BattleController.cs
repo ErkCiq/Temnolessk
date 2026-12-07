@@ -20,6 +20,8 @@ namespace Temnolessk.Battle
         [SerializeField] TMP_Text diceText;
         [SerializeField] Slider playerHpBar;
         [SerializeField] Slider enemyHpBar;
+        [SerializeField] TMP_Text playerHpLabel;
+        [SerializeField] TMP_Text enemyHpLabel;
         [SerializeField] Transform handPanel;
         [SerializeField] CardButton cardPrefab;
         [SerializeField] Button endTurnButton;
@@ -57,6 +59,11 @@ namespace Temnolessk.Battle
             actionPointsText.text = "Действия: " + logic.ActionPoints + "/" + BattleLogic.ActionsPerTurn;
             playerHpBar.value = logic.Player.Hp;
             enemyHpBar.value = logic.Enemy.Hp;
+            if (playerHpLabel != null)
+                playerHpLabel.text = $"{logic.Player.Name} · {logic.Player.Hp}/{logic.Player.MaxHp}";
+
+            if (enemyHpLabel != null)
+                enemyHpLabel.text = $"{logic.Enemy.Name} · {logic.Enemy.Hp}/{logic.Enemy.MaxHp}";
 
             for (int i = handPanel.childCount - 1; i >= 0; i--)
                 Destroy(handPanel.GetChild(i).gameObject);
