@@ -85,11 +85,11 @@ namespace Temnolessk.EditorTools
                 Button settings = MenuButton(root, "Settings", "Настройки", .355f, false, false, font, null);
                 Button quit = MenuButton(root, "Quit", "Выход", .265f, true, false, font, controller.Quit);
                 var nav = newGame.navigation;
-                nav.mode = Navigation.Mode.Explicit;
+                nav.mode = UnityEngine.UI.Navigation.Mode.Explicit;
                 nav.selectOnDown = quit;
                 newGame.navigation = nav;
                 nav = quit.navigation;
-                nav.mode = Navigation.Mode.Explicit;
+                nav.mode = UnityEngine.UI.Navigation.Mode.Explicit;
                 nav.selectOnUp = newGame;
                 quit.navigation = nav;
                 eventSystem.GetComponent<EventSystem>().firstSelectedGameObject = newGame.gameObject;
