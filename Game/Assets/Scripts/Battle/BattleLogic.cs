@@ -29,6 +29,7 @@ namespace Temnolessk.Battle
         public event Action<BattleOutcome> OnBattleEnd;
 
         readonly List<CardData> deck;
+        readonly Queue<EnemyData> remainingEnemies = new Queue<EnemyData>();
         readonly HashSet<CardData> burned = new HashSet<CardData>();
 
         Zone fullBlock = Zone.None;
@@ -37,13 +38,22 @@ namespace Temnolessk.Battle
         int enemyEmpower;
         int handPenalty;
 
-        public BattleLogic(Fighter player, EnemyData enemy, List<CardData> deck)
+        public BattleLogic(Fighter player, EnemyData enemy, List<CardData> deck,
+        IEnumerable<EnemyData> nextEnemies = null)
         {
             Player = player;
             EnemyInfo = enemy;
             Enemy = new Fighter(enemy.enemyName, enemy.maxHp);
             this.deck = new List<CardData>(deck);
             Hand = new List<CardData>();
+            if (nextEnemies != null)
+            {
+                foreach (var nextEnemy in nextEnemies)
+                {
+                    if (nextEnemy != null)
+                        remainingEnemies.Enqueue(nextEnemy);
+                }
+            }
         }
 
         public BattleOutcome Outcome
@@ -124,6 +134,16 @@ namespace Temnolessk.Battle
             }
 
             if (card.singleUse) burned.Add(card);
+            if (!Enemy.IsAlive && remainingEnemies.Count > 0)
+            {
+                Log(Enemy.Name + " повержен.");
+                EnemyInfo = remainingEnemies.Dequeue();
+                Enemy = new Fighter(EnemyInfo.enemyName, EnemyInfo.maxHp);
+                enemyEmpower = 0;
+                Log(Enemy.Name + " вступает в бой.");
+                StartTurn();
+                return;
+            }
             Changed();
             CheckEnd();
         }

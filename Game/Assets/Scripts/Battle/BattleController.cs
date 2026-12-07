@@ -10,6 +10,7 @@ namespace Temnolessk.Battle
     {
         [Header("Данные (если пусто — берутся демо-данные)")]
         [SerializeField] EnemyData enemy;
+        [SerializeField] List<EnemyData> nextEnemies = new List<EnemyData>();
         [SerializeField] List<CardData> startingDeck = new List<CardData>();
         [SerializeField] int playerHp = 20, strength = 1, agility = 2, stamina = 1;
 
@@ -39,7 +40,7 @@ namespace Temnolessk.Battle
             if (startingDeck.Count == 0) startingDeck = DemoData.StarterDeck();
 
             var player = new Fighter("Наёмник", playerHp, strength, agility, stamina);
-            logic = new BattleLogic(player, enemy, startingDeck);
+            logic = new BattleLogic(player, enemy, startingDeck, nextEnemies);
 
             logic.OnLog += AddLog;
             logic.OnRoll += ShowRoll;
@@ -48,7 +49,7 @@ namespace Temnolessk.Battle
 
             endTurnButton.onClick.AddListener(() => logic.EndTurn());
             playerHpBar.maxValue = player.MaxHp;
-            enemyHpBar.maxValue = logic.Enemy.MaxHp;
+
             diceText.text = "";
             logic.StartTurn();
         }
@@ -58,6 +59,7 @@ namespace Temnolessk.Battle
             intentText.text = DescribeIntent(logic.CurrentIntent);
             actionPointsText.text = "Действия: " + logic.ActionPoints + "/" + BattleLogic.ActionsPerTurn;
             playerHpBar.value = logic.Player.Hp;
+            enemyHpBar.maxValue = logic.Enemy.MaxHp;
             enemyHpBar.value = logic.Enemy.Hp;
             if (playerHpLabel != null)
                 playerHpLabel.text = $"{logic.Player.Name} · {logic.Player.Hp}/{logic.Player.MaxHp}";

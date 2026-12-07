@@ -1376,6 +1376,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Temnolessk.Battle.BattleController
   enemy: {fileID: 0}
+  nextEnemies: []
   startingDeck: []
   playerHp: 20
   strength: 1
