@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Temnolessk.Navigation;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -47,7 +48,7 @@ namespace Temnolessk.Battle
             logic.OnStateChanged += Refresh;
             logic.OnBattleEnd += EndBattle;
 
-            endTurnButton.onClick.AddListener(() => logic.EndTurn());
+            endTurnButton.onClick.AddListener(HandleEndTurnButton);
             playerHpBar.maxValue = player.MaxHp;
 
             diceText.text = "";
@@ -121,11 +122,29 @@ namespace Temnolessk.Battle
             logText.text = string.Join("\n", logLines);
         }
 
+        void HandleEndTurnButton()
+        {
+            if (logic.Outcome == BattleOutcome.None)
+                logic.EndTurn();
+            else if (BattleNavigation.TryReturn(logic.Outcome))
+                endTurnButton.interactable = false;
+        }
+
         void EndBattle(BattleOutcome outcome)
         {
             intentText.text = outcome == BattleOutcome.Win ? "Победа" : "Поражение";
-            if (outcome == BattleOutcome.Win) onWin.Invoke();
-            else onLose.Invoke();
+            if (BattleNavigation.CanReturn)
+            {
+                TMP_Text label = endTurnButton.GetComponentInChildren<TMP_Text>();
+                if (label != null)
+                    label.text = "Продолжить";
+                endTurnButton.interactable = true;
+            }
+
+            if (outcome == BattleOutcome.Win)
+                onWin?.Invoke();
+            else
+                onLose?.Invoke();
         }
     }
 }
