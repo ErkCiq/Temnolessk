@@ -11,11 +11,17 @@ namespace Temnolessk.UI
 
         public void NewGame()
         {
+            if (ScreenFader.IsBusy) return;
             if (!SceneNavigation.TryLoad("TownSquare") && status != null)
                 status.text = "Первая локация пока недоступна.";
         }
 
         public void Quit()
+        {
+            ScreenFader.QuitWithFade(QuitNow);
+        }
+
+        private static void QuitNow()
         {
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
