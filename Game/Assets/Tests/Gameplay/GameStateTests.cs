@@ -113,5 +113,45 @@ namespace Temnolessk.Gameplay.Tests
 
             Assert.That(notifications, Is.EqualTo(1));
         }
+
+        [Test]
+        public void FirstDayRecordsUniqueVisitsAndNotifiesAfterCompleteChanges()
+        {
+            var state = new GameState();
+            var snapshots = new List<(int count, bool evening, bool church, bool casino, bool mayor)>();
+            state.StateChanged += () => snapshots.Add((state.LocationsVisited, state.IsFirstDayEvening,
+                state.VisitedChurch, state.VisitedCasino, state.VisitedMayorHouse));
+
+            Assert.That(state.TryRecordFirstVisit(FirstDayLocation.Church), Is.True);
+            Assert.That(state.TryRecordFirstVisit(FirstDayLocation.Church), Is.False);
+            Assert.That(state.TryRecordFirstVisit(FirstDayLocation.Casino), Is.True);
+            Assert.That(state.TryRecordFirstVisit(FirstDayLocation.MayorHouse), Is.False);
+
+            Assert.That(snapshots, Is.EqualTo(new[]
+            {
+                (1, false, true, false, false),
+                (2, true, true, true, false)
+            }));
+
+            state.ResetNewGame();
+            Assert.That(state.LocationsVisited, Is.Zero);
+            Assert.That(state.IsFirstDayEvening, Is.False);
+            Assert.That(state.VisitedChurch || state.VisitedCasino || state.VisitedMayorHouse, Is.False);
+            Assert.That(snapshots.Count, Is.EqualTo(3));
+            Assert.That(snapshots[2], Is.EqualTo((0, false, false, false, false)));
+        }
+
+        [Test]
+        public void InvalidFirstDayLocationDoesNotChangeStateOrNotify()
+        {
+            var state = new GameState();
+            int notifications = 0;
+            state.StateChanged += () => notifications++;
+
+            Assert.That(state.TryRecordFirstVisit((FirstDayLocation)999), Is.False);
+            Assert.That(state.LocationsVisited, Is.Zero);
+            Assert.That(state.IsFirstDayEvening, Is.False);
+            Assert.That(notifications, Is.Zero);
+        }
     }
 }

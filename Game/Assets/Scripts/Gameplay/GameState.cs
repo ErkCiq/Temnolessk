@@ -2,6 +2,13 @@ using System;
 
 namespace Temnolessk.Gameplay
 {
+    public enum FirstDayLocation
+    {
+        Church,
+        Casino,
+        MayorHouse
+    }
+
     /// <summary>State for one new game; it is kept in memory, not saved to disk.</summary>
     public sealed class GameState
     {
@@ -9,6 +16,10 @@ namespace Temnolessk.Gameplay
         public int Dexterity { get; private set; }
         public int Day { get; private set; }
         public int LocationsVisited { get; private set; }
+        public bool VisitedChurch { get; private set; }
+        public bool VisitedCasino { get; private set; }
+        public bool VisitedMayorHouse { get; private set; }
+        public bool IsFirstDayEvening => Day == 1 && LocationsVisited >= 2;
 
         public event Action StateChanged;
 
@@ -23,6 +34,9 @@ namespace Temnolessk.Gameplay
             Dexterity = 14;
             Day = 1;
             LocationsVisited = 0;
+            VisitedChurch = false;
+            VisitedCasino = false;
+            VisitedMayorHouse = false;
             StateChanged?.Invoke();
         }
 
@@ -46,6 +60,37 @@ namespace Temnolessk.Gameplay
 
             Gold += amount;
             StateChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// Records a first visit; this does not decide whether a scene may be entered.
+        /// </summary>
+        public bool TryRecordFirstVisit(FirstDayLocation location)
+        {
+            if (Day != 1 || LocationsVisited >= 2)
+                return false;
+
+            switch (location)
+            {
+                case FirstDayLocation.Church:
+                    if (VisitedChurch) return false;
+                    VisitedChurch = true;
+                    break;
+                case FirstDayLocation.Casino:
+                    if (VisitedCasino) return false;
+                    VisitedCasino = true;
+                    break;
+                case FirstDayLocation.MayorHouse:
+                    if (VisitedMayorHouse) return false;
+                    VisitedMayorHouse = true;
+                    break;
+                default:
+                    return false;
+            }
+
+            LocationsVisited++;
+            StateChanged?.Invoke();
+            return true;
         }
     }
 }
