@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a614e3b562b9d4ea3beeb4b1d2b37b15, type: 3}
+  m_Name: HunterSecond
+  m_EditorClassIdentifier: Assembly-CSharp::Temnolessk.Battle.EnemyData
+  enemyName: "\u0412\u0442\u043E\u0440\u043E\u0439 \u043E\u0445\u043E\u0442\u043D\u0438\u043A"
+  maxHp: 5
+  dcHead: 12
+  dcBody: 9
+  dcLegs: 10
+  intents:
+  - text: "\u041E\u0445\u043E\u0442\u043D\u0438\u043A \u043C\u0435\u0442\u0438\u0442 \u0432\u0430\u043C \u043F\u043E \u043D\u043E\u0433\u0430\u043C"
+    zone: 3
+    damage: 2
+    effect: 0
+    effectValue: 0
+    weight: 1
