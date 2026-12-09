@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 
 namespace Temnolessk.Gameplay.Tests
@@ -78,8 +79,39 @@ namespace Temnolessk.Gameplay.Tests
 
             state.AddGold(int.MaxValue - state.Gold);
             Assert.That(state.Gold, Is.EqualTo(int.MaxValue));
+            int notifications = 0;
+            state.StateChanged += () => notifications++;
             Assert.Throws<OverflowException>(() => state.AddGold(1));
             Assert.That(state.Gold, Is.EqualTo(int.MaxValue));
+            Assert.That(notifications, Is.Zero);
+        }
+
+        [Test]
+        public void StateChangedNotifiesAfterSuccessfulEconomyChangesAndReset()
+        {
+            var state = new GameState();
+            var observedBalances = new List<int>();
+            state.StateChanged += () => observedBalances.Add(state.Gold);
+
+            Assert.That(state.TrySpendGold(5), Is.True);
+            Assert.That(state.TrySpendGold(8), Is.False);
+            Assert.Throws<ArgumentOutOfRangeException>(() => state.AddGold(0));
+            state.AddGold(3);
+            state.ResetNewGame();
+
+            Assert.That(observedBalances, Is.EqualTo(new[] { 5, 8, 10 }));
+        }
+
+        [Test]
+        public void ResetNotifiesEvenWhenStateAlreadyHasStartingValues()
+        {
+            var state = new GameState();
+            int notifications = 0;
+            state.StateChanged += () => notifications++;
+
+            state.ResetNewGame();
+
+            Assert.That(notifications, Is.EqualTo(1));
         }
     }
 }

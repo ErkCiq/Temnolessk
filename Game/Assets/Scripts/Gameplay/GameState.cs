@@ -10,6 +10,8 @@ namespace Temnolessk.Gameplay
         public int Day { get; private set; }
         public int LocationsVisited { get; private set; }
 
+        public event Action StateChanged;
+
         public GameState()
         {
             ResetNewGame();
@@ -21,6 +23,7 @@ namespace Temnolessk.Gameplay
             Dexterity = 14;
             Day = 1;
             LocationsVisited = 0;
+            StateChanged?.Invoke();
         }
 
         public bool TrySpendGold(int amount)
@@ -29,6 +32,7 @@ namespace Temnolessk.Gameplay
                 return false;
 
             Gold -= amount;
+            StateChanged?.Invoke();
             return true;
         }
 
@@ -41,6 +45,7 @@ namespace Temnolessk.Gameplay
                 throw new OverflowException("The gold balance cannot exceed Int32.MaxValue.");
 
             Gold += amount;
+            StateChanged?.Invoke();
         }
     }
 }
