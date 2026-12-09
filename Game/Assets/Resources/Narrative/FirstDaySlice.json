@@ -2,11 +2,11 @@
   "startNodeId": "pid_38",
   "nodes": [
     {
-      "id": "pid_38", "sourcePassageId": "38", "backgroundId": "street", "text": "",
+      "id": "pid_38", "sourcePassageId": "38", "backgroundId": "street", "text": "После долгой дороги среди болот вы наконец добираетесь до Темнолесска. За городскими воротами вас встречают узкие мощёные улицы, холодный туман и тёплый свет фонарей.\n\nВы — наёмник без постоянного пристанища. В кармане всего десять золотых монет, а до наступления ночи нужно найти место для ночлега.",
       "choices": [ { "id": "start_continue", "text": "Продолжить.", "targetNodeId": "pid_37" } ]
     },
     {
-      "id": "pid_37", "sourcePassageId": "37", "backgroundId": "street", "text": "",
+      "id": "pid_37", "sourcePassageId": "37", "backgroundId": "street", "text": "Вы оглядываете городскую площадь. Куда направитесь дальше?",
       "choices": [
         { "id": "street_tavern", "text": "Отправиться в трактир.", "targetNodeId": "pid_27" },
         { "id": "street_church", "text": "Направиться в церковь.", "targetNodeId": "pid_39",

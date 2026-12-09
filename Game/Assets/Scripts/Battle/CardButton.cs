@@ -20,6 +20,10 @@ namespace Temnolessk.Battle
             button.onClick.AddListener(() => onClick());
         }
 
+        public void ApplyPresentation(CardData card,TMP_FontAsset body,TMP_FontAsset heading,int difficulty)
+        {
+            BattlePresentation.StyleCard(button,titleText,infoText,card,body,heading,difficulty);
+        }
         static string Describe(CardData c)
         {
             switch (c.type)

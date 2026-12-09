@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Collections;
+using Temnolessk.UI;
 using Temnolessk.Battle;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -16,6 +18,9 @@ namespace Temnolessk.Navigation
         private static string battleScene;
         private static BattleOutcome outcome;
         private static Encounter encounter;
+
+        public static bool IsEncounterActive => encounter != null;
+        public static void AbandonForSingleSceneLoad(){Reset();}
 
         public static bool CanReturn
         {
@@ -84,7 +89,7 @@ namespace Temnolessk.Navigation
                 return false;
 
             if (encounter != null)
-                return ReturnFromEncounter(encounter, result);
+                return ScreenFader.TryOperation(()=>ReturnWithFade(encounter,result));
 
             outcome = result;
             if (SceneNavigation.TryLoad(returnScene))
@@ -130,6 +135,15 @@ namespace Temnolessk.Navigation
             }
         }
 
+        private static IEnumerator ReturnWithFade(Encounter pending,BattleOutcome result)
+        {
+            if(!ReturnFromEncounter(pending,result)){
+                Debug.LogError("Could not return from combat.");
+                foreach(var root in pending.BattleScene.GetRootGameObjects())foreach(var b in root.GetComponentsInChildren<UnityEngine.UI.Button>(true))if(b.name=="EndTurnButton")b.interactable=true;
+                yield break;
+            }
+            while(encounter==pending)yield return null;
+        }
         private static bool ReturnFromEncounter(Encounter pending, BattleOutcome result)
         {
             pending.Returning = true;

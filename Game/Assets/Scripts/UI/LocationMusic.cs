@@ -10,11 +10,14 @@ namespace Temnolessk.UI
         private AudioSource source;
         private bool started,paused;
         public void Configure(AudioClip value){clip=value;}
+        public void ChangeClip(AudioClip value){if(clip==value)return;clip=value;if(!source)return;source.Stop();source.clip=value;source.volume=0;paused=false;if(value)source.Play();}
+        private void OnEnable(){if(started&&source&&source.clip){source.volume=0;source.Play();paused=false;}}
+        private void OnDisable(){if(source)source.Stop();}
         private IEnumerator Start()
         {
-            if(!clip)yield break;
+            
             source=gameObject.AddComponent<AudioSource>();source.playOnAwake=false;source.loop=true;source.spatialBlend=0;source.clip=clip;source.volume=0;
-            while(ScreenFader.IsBusy)yield return null;source.Play();started=true;
+            while(ScreenFader.IsBusy)yield return null;if(source.clip)source.Play();started=true;
         }
         private void Update()
         {

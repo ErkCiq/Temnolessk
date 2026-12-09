@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Collections;
+using Temnolessk.UI;
 using Temnolessk.Navigation;
 using TMPro;
 using UnityEngine;
@@ -32,7 +34,15 @@ namespace Temnolessk.Battle
         public UnityEvent onWin;
         public UnityEvent onLose;
 
+        [SerializeField] TMP_FontAsset bodyFont, headingFont;
         BattleLogic logic;
+        BattlePresentation presentation;
+        BattlePause pause;
+        Coroutine rollAnimation;
+        bool showingRoll, ending;
+        int lastPlayerHp, lastEnemyHp;
+        public void ConfigureFonts(TMP_FontAsset body,TMP_FontAsset heading){bodyFont=body;headingFont=heading;}
+
         readonly List<string> logLines = new List<string>();
 
         void Start()
@@ -48,7 +58,11 @@ namespace Temnolessk.Battle
             logic.OnStateChanged += Refresh;
             logic.OnBattleEnd += EndBattle;
 
+            endTurnButton.onClick = new Button.ButtonClickedEvent();
             endTurnButton.onClick.AddListener(HandleEndTurnButton);
+            presentation = new BattlePresentation(intentText,logText,actionPointsText,diceText,playerHpBar,enemyHpBar,playerHpLabel,enemyHpLabel,handPanel,endTurnButton,bodyFont,headingFont);
+            pause=gameObject.AddComponent<BattlePause>();pause.Initialize((RectTransform)intentText.transform.parent,endTurnButton,intentText);
+            lastPlayerHp=player.Hp;lastEnemyHp=logic.Enemy.Hp;
             playerHpBar.maxValue = player.MaxHp;
 
             diceText.text = "";
@@ -59,9 +73,9 @@ namespace Temnolessk.Battle
         {
             intentText.text = DescribeIntent(logic.CurrentIntent);
             actionPointsText.text = "Действия: " + logic.ActionPoints + "/" + BattleLogic.ActionsPerTurn;
-            playerHpBar.value = logic.Player.Hp;
-            enemyHpBar.maxValue = logic.Enemy.MaxHp;
-            enemyHpBar.value = logic.Enemy.Hp;
+            presentation.SetHealth(logic.Player.Hp,logic.Player.MaxHp,logic.Enemy.Hp,logic.Enemy.MaxHp);
+            if(logic.Player.Hp<lastPlayerHp||logic.Enemy.Hp<lastEnemyHp)presentation.Pulse(logic.Player.Hp<lastPlayerHp);
+            lastPlayerHp=logic.Player.Hp;lastEnemyHp=logic.Enemy.Hp;
             if (playerHpLabel != null)
                 playerHpLabel.text = $"{logic.Player.Name} · {logic.Player.Hp}/{logic.Player.MaxHp}";
 
@@ -69,16 +83,17 @@ namespace Temnolessk.Battle
                 enemyHpLabel.text = $"{logic.Enemy.Name} · {logic.Enemy.Hp}/{logic.Enemy.MaxHp}";
 
             for (int i = handPanel.childCount - 1; i >= 0; i--)
-                Destroy(handPanel.GetChild(i).gameObject);
+                {var old=handPanel.GetChild(i);old.gameObject.SetActive(false);Destroy(old.gameObject);}
 
             foreach (var card in logic.Hand)
             {
                 var c = card;
                 var btn = Instantiate(cardPrefab, handPanel);
-                btn.Setup(c, logic.CanPlay(c), () => logic.PlayCard(c));
+                btn.Setup(c, logic.CanPlay(c), () => {if(!ScreenFader.IsBusy&&!showingRoll&&!ending&&!pause.Paused)logic.PlayCard(c);});
+                btn.ApplyPresentation(c,bodyFont,headingFont, c.type==CardType.Attack?logic.EnemyInfo.DcFor(c.zone):c.difficulty);
             }
 
-            endTurnButton.interactable = logic.Outcome == BattleOutcome.None;
+            endTurnButton.interactable = !showingRoll && !ending && logic.Outcome == BattleOutcome.None;
         }
         static string DescribeIntent(IntentData intent)
         {
@@ -99,52 +114,56 @@ namespace Temnolessk.Battle
         }
         void ShowRoll(RollResult r)
         {
-            string result = r.success ? "Успешный бросок" : "Неудачный бросок";
-            if (r.crit)
-                result = "Критический успех";
-            else if (r.fumble)
-                result = "Критический провал";
-
-            string color = r.success ? "#B7D6A1" : "#F2A6A6";
-            string modifier = r.bonus < 0 ? $"- {-(long)r.bonus}" : $"+ {r.bonus}";
-            string details = r.crit || r.fumble
-                ? $"d20: {r.roll}"
-                : $"d20: {r.roll} {modifier} = {r.Total} · Нужно {r.dc}+";
-
-            diceText.text = $"<size=42><color={color}>{result}</color></size>\n"
-                + $"<size=26>{details}</size>";
+            if(rollAnimation!=null)StopCoroutine(rollAnimation);
+            showingRoll=true;
+            rollAnimation=StartCoroutine(AnimateRoll(r));
+        }
+        IEnumerator AnimateRoll(RollResult r)
+        {
+            presentation.ShowRoll(true);
+            if(DialoguePreferences.Transitions){for(float t=0;t<.38f;){if(pause.Paused){yield return null;continue;}t+=Time.unscaledDeltaTime;presentation.RollNumber(1+((int)(t*45)%20),false);diceText.text="Бросок…";yield return null;}}
+            presentation.RollNumber(r.roll,true);
+            string result=r.crit?"Критический успех":r.fumble?"Критический провал":r.success?"Успех":"Неудача";
+            string color=r.success?"#BDD5A4":"#F2A6A6";
+            string details=r.crit||r.fumble?"Натуральный бросок: "+r.roll:"Итог: "+r.Total+" · Сложность: "+r.dc;
+            diceText.text=$"<size=42><color={color}>{result}</color></size>\n<size=27>{details}</size>";
+            if(DialoguePreferences.Transitions){for(float t=0;t<.42f;){if(!pause.Paused)t+=Time.unscaledDeltaTime;yield return null;}}else yield return null;
+            showingRoll=false;rollAnimation=null;
+            endTurnButton.interactable=ending ? BattleNavigation.CanReturn||!BattleNavigation.IsEncounterActive : logic.Outcome==BattleOutcome.None;
+            if(ending)presentation.ShowOutcome(logic.Outcome);
         }
 
         void AddLog(string line)
         {
             logLines.Add(line);
-            if (logLines.Count > 6) logLines.RemoveAt(0);
+            if (logLines.Count > 40) logLines.RemoveAt(0);
             logText.text = string.Join("\n", logLines);
+            if(presentation!=null)presentation.RefreshLog();
         }
 
         void HandleEndTurnButton()
         {
-            if (logic.Outcome == BattleOutcome.None)
-                logic.EndTurn();
-            else if (BattleNavigation.TryReturn(logic.Outcome))
-                endTurnButton.interactable = false;
+            if(ScreenFader.IsBusy||showingRoll||pause.Paused)return;
+            if (logic.Outcome == BattleOutcome.None) { presentation.ShowRoll(false);diceText.text="";logic.EndTurn(); }
+            else if (BattleNavigation.CanReturn) { if(BattleNavigation.TryReturn(logic.Outcome))endTurnButton.interactable=false; }
+            else if(!BattleNavigation.IsEncounterActive) { if(SceneNavigation.TryLoad("MainMenu"))endTurnButton.interactable=false; }
+            else Debug.LogWarning("Encounter return unavailable; source scene must remain loaded.");
         }
 
         void EndBattle(BattleOutcome outcome)
         {
+            ending=true;
             intentText.text = outcome == BattleOutcome.Win ? "Победа" : "Поражение";
-            if (BattleNavigation.CanReturn)
-            {
-                TMP_Text label = endTurnButton.GetComponentInChildren<TMP_Text>();
-                if (label != null)
-                    label.text = "Продолжить";
-                endTurnButton.interactable = true;
+            TMP_Text label = endTurnButton.GetComponentInChildren<TMP_Text>();
+            if(label)label.text=BattleNavigation.IsEncounterActive||BattleNavigation.CanReturn?"Продолжить историю":"В главное меню";
+            endTurnButton.interactable=!showingRoll;
+            if(!showingRoll)presentation.ShowOutcome(outcome);
+            // Integrated encounters must return through the callback, not invoke scene-switch UnityEvents.
+            if(!BattleNavigation.IsEncounterActive&&!BattleNavigation.CanReturn){
+                if(outcome==BattleOutcome.Win)onWin?.Invoke();else onLose?.Invoke();
             }
-
-            if (outcome == BattleOutcome.Win)
-                onWin?.Invoke();
-            else
-                onLose?.Invoke();
         }
+        void Update(){if(presentation!=null&&(pause==null||!pause.Paused))presentation.Tick();}
+        void OnDestroy(){if(logic!=null){logic.OnLog-=AddLog;logic.OnRoll-=ShowRoll;logic.OnStateChanged-=Refresh;logic.OnBattleEnd-=EndBattle;}}
     }
 }

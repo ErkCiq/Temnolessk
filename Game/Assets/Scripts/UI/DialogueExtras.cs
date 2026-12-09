@@ -19,7 +19,7 @@ namespace Temnolessk.UI
         private Button toggle;
         private CanvasGroup hudGroup;
         private Image bg;
-        private RectTransform pause, settings, confirm;
+        private RectTransform pause, settings, confirm, ending;
         private bool paused;
         private SettingsPanel settingsView;
         private SaveSlotsPanel saves;
@@ -45,7 +45,7 @@ namespace Temnolessk.UI
             frame.raycastTarget=false;
             var gradient=hud.Find("Dialogue gradient");if(gradient)gradient.gameObject.SetActive(false);
             nav=hud.GetComponentsInChildren<Button>(true).Where(b=>b.GetComponent<Temnolessk.Navigation.SceneNavigation>() && b.name!="Menu").ToArray();
-            foreach(var b in nav){var captured=b;b.onClick.AddListener(()=>{if(!Blocked)DialogueHistory.Add(Location,"Ваш выбор",captured.GetComponentInChildren<TMP_Text>().text);});}
+            if(!GetComponent<NarrativePresenter>())foreach(var b in nav){var captured=b;b.onClick.AddListener(()=>{if(!Blocked)DialogueHistory.Add(Location,"Ваш выбор",captured.GetComponentInChildren<TMP_Text>().text);});}
             viewport=Rect(hud,"Dialogue scroll viewport",.065f,.18f,.935f,.335f);viewport.gameObject.AddComponent<RectMask2D>();
             var hit=viewport.gameObject.AddComponent<Image>();hit.color=new Color(0,0,0,0);hit.raycastTarget=true;
             body.SetParent(viewport,false);bodyText.enableAutoSizing=false;bodyText.overflowMode=TextOverflowModes.Overflow;
@@ -57,7 +57,7 @@ namespace Temnolessk.UI
             toggle=MakeButton((RectTransform)transform,template,"Toggle HUD","Скрыть",.49f,.90f,.64f,.97f,ToggleHud);
             template.onClick=new Button.ButtonClickedEvent();
             template.onClick.AddListener(OpenPause);
-            BuildLog(template);BuildPause(template);ApplyPreferences();
+            BuildLog(template);BuildPause(template);BuildEnding(template);ApplyPreferences();
         }
         public void ApplyPreferences()
         {
@@ -140,6 +140,18 @@ namespace Temnolessk.UI
         {if(Blocked||ScreenFader.IsBusy||!hudGroup.interactable)return;paused=true;DialoguePreferences.PauseActive=true;SetHudVisible(false);AnimateModal(null,pause);}
         private void ClosePause()
         {if(modalBusy)return;AnimateModal(pause,null,()=>{paused=false;DialoguePreferences.PauseActive=false;SetHudVisible(true);});}
+        private void BuildEnding(Button template)
+        {
+            ending=Overlay("End of chapter");var card=Card(ending,"End panel",.26f,.20f,.74f,.80f);
+            Heading(card,"Конец главы");
+            var message=Text(Rect(card,"Summary",.10f,.58f,.90f,.80f),"Вы достигли конца доступной части истории. Прогресс можно сохранить в меню паузы.",32);message.alignment=TextAlignmentOptions.Center;
+            MakeButton(card,template,"Retry","Повторить последний бой",.12f,.40f,.88f,.53f,()=>{if(!PrototypeSaves.Load(PrototypeSaves.CheckpointSlot))message.text="Автосохранение недоступно.";});
+            MakeButton(card,template,"Back","Вернуться к истории",.12f,.24f,.88f,.37f,CloseEnding);
+            MakeButton(card,template,"Main","В главное меню",.12f,.08f,.88f,.21f,()=>Temnolessk.Navigation.SceneNavigation.TryLoad("MainMenu"));
+            ending.gameObject.SetActive(false);
+        }
+        public void OpenEnding(){if(Blocked||ScreenFader.IsBusy||!ending)return;paused=true;DialoguePreferences.PauseActive=true;SetHudVisible(false);AnimateModal(null,ending);}
+        private void CloseEnding(){if(modalBusy)return;AnimateModal(ending,null,()=>{paused=false;DialoguePreferences.PauseActive=false;SetHudVisible(true);});}
         private void BuildPause(Button template)
         {
             pause=Overlay("Pause menu");var card=Card(pause,"Pause panel",.30f,.13f,.70f,.87f);Heading(card,"Пауза");
@@ -180,7 +192,7 @@ namespace Temnolessk.UI
             if(settingsView!=null)settingsView.Tick();
             var kb=UnityEngine.InputSystem.Keyboard.current;
             if(kb==null||!kb.escapeKey.wasPressedThisFrame||ScreenFader.IsBusy||modalBusy||!hudGroup)return;
-            if(history)CloseHistory();else if(paused){if(confirm.gameObject.activeSelf)CancelConfirm();else if(saves!=null&&saves.Root.gameObject.activeSelf)CloseSaves();else if(settings.gameObject.activeSelf)BackFromSettings();else ClosePause();}else if(hidden)ToggleHud();else OpenPause();
+            if(history)CloseHistory();else if(ending&&ending.gameObject.activeSelf)CloseEnding();else if(paused){if(confirm.gameObject.activeSelf)CancelConfirm();else if(saves!=null&&saves.Root.gameObject.activeSelf)CloseSaves();else if(settings.gameObject.activeSelf)BackFromSettings();else ClosePause();}else if(hidden)ToggleHud();else OpenPause();
         }
         private TMP_Text Text(RectTransform r,string text,float size){var t=r.gameObject.AddComponent<TextMeshProUGUI>();t.font=bodyText.font;t.fontSharedMaterial=bodyText.fontSharedMaterial;t.text=text;t.fontSize=size;t.color=Paper;t.alignment=TextAlignmentOptions.TopLeft;t.raycastTarget=false;return t;}
         private Button MakeButton(RectTransform parent,Button template,string name,string text,float x0,float y0,float x1,float y1,UnityEngine.Events.UnityAction action)

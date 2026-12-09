@@ -53,6 +53,21 @@ namespace Temnolessk.UI
             fader.StartCoroutine(fader.Transition(sceneName));
             return true;
         }
+        // A persistent curtain also handles additive combat and in-scene location changes.
+        public static bool TryOperation(Func<IEnumerator> operation)
+        {
+            var fader=Ensure();if(fader.busy||operation==null)return false;
+            fader.SetBusy(true);fader.StartCoroutine(fader.Operation(operation));return true;
+        }
+        private IEnumerator Operation(Func<IEnumerator> action)
+        {
+            yield return Fade(1,.45f,SceneMusic());yield return null;
+            IEnumerator routine=null;
+            try {routine=action();}catch(Exception e){Debug.LogException(e);}
+            if(routine!=null){while(true){object current=null;bool more=false;try{more=routine.MoveNext();if(more)current=routine.Current;}catch(Exception e){Debug.LogException(e);break;}if(!more)break;yield return current;}}
+            if(DialoguePreferences.Transitions)yield return new WaitForSecondsRealtime(.18f);
+            yield return Fade(0,.55f);SetBusy(false);
+        }
         public static void QuitWithFade(Action quit)
         {
             var fader = Ensure();
@@ -100,6 +115,7 @@ namespace Temnolessk.UI
             catch (Exception ex) { Debug.LogException(ex); }
             if (operation != null)
             {
+                Temnolessk.Navigation.BattleNavigation.AbandonForSingleSceneLoad();
                 yield return operation;
                 yield return null;
                 float remaining = (fromMenu ? .85f : .5f) - (Time.realtimeSinceStartup - blackStart);
