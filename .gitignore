@@ -19,3 +19,6 @@
 
 .DS_Store
 Thumbs.db
+
+/Game/Assets/UI/ThirdParty/GothicNoir/
+/Game/Assets/UI/ThirdParty/GothicNoir.meta

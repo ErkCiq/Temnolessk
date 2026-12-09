@@ -97,7 +97,7 @@ namespace Temnolessk.EditorTools
                 var status = Label(root, "Status", .075f, .125f, .46f, .225f, "", 24, Muted, font, TextAlignmentOptions.TopLeft);
                 controller.SetStatusLabel(status);
                 EditorUtility.SetDirty(controller);
-                Label(root, "Version", .075f, .055f, .46f, .10f, "v0.0.1 / Прототип", 20, Muted, font, TextAlignmentOptions.Left);
+                Label(root, "Version", .075f, .055f, .46f, .10f, "v0.0.2 / Прототип", 20, Muted, font, TextAlignmentOptions.Left);
                 Label(root, "Artwork placeholder", .61f, .49f, .90f, .57f, "ТЕМНОЛЕССК", 36, Gold, font, TextAlignmentOptions.Center);
                 Label(root, "Artwork note", .61f, .40f, .90f, .49f, "Место для фоновой иллюстрации", 24, Muted, font, TextAlignmentOptions.Center);
                 Block(root, "Artwork rule", .68f, .385f, .83f, .387f, Hex("665B42"));

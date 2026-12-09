@@ -1,5 +1,5 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
+using Temnolessk.UI;
 
 namespace Temnolessk.Navigation
 {
@@ -16,8 +16,7 @@ namespace Temnolessk.Navigation
                 Debug.LogWarning("Scene is not available in the active build: " + sceneName);
                 return false;
             }
-            SceneManager.LoadScene(sceneName, LoadSceneMode.Single);
-            return true;
+            return ScreenFader.TryTransition(sceneName);
         }
     }
 }
