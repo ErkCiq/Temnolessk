@@ -20,6 +20,13 @@ namespace Temnolessk.Gameplay
         public bool VisitedCasino { get; private set; }
         public bool VisitedMayorHouse { get; private set; }
         public bool IsFirstDayEvening => Day == 1 && LocationsVisited >= 2;
+        public bool IsIntoxicated { get; private set; }
+        public bool CasinoClue { get; private set; }
+        public bool CryptFound { get; private set; }
+        public bool MayorClue { get; private set; }
+        public bool LetterFound { get; private set; }
+        public bool IsoldaMet { get; private set; }
+        public bool IsoldaInvitation { get; private set; }
 
         public event Action StateChanged;
 
@@ -37,6 +44,13 @@ namespace Temnolessk.Gameplay
             VisitedChurch = false;
             VisitedCasino = false;
             VisitedMayorHouse = false;
+            IsIntoxicated = false;
+            CasinoClue = false;
+            CryptFound = false;
+            MayorClue = false;
+            LetterFound = false;
+            IsoldaMet = false;
+            IsoldaInvitation = false;
             StateChanged?.Invoke();
         }
 
@@ -89,6 +103,56 @@ namespace Temnolessk.Gameplay
             }
 
             LocationsVisited++;
+            StateChanged?.Invoke();
+            return true;
+        }
+
+        // The story integration records these facts after the corresponding actions.
+        public bool RecordRumConsumed()
+        {
+            if (IsIntoxicated) return false;
+            IsIntoxicated = true;
+            StateChanged?.Invoke();
+            return true;
+        }
+
+        public bool RecordCasinoClue()
+        {
+            if (CasinoClue) return false;
+            CasinoClue = true;
+            StateChanged?.Invoke();
+            return true;
+        }
+
+        public bool RecordCryptFound()
+        {
+            if (CryptFound) return false;
+            CryptFound = true;
+            StateChanged?.Invoke();
+            return true;
+        }
+
+        public bool RecordDeaconLetterRead()
+        {
+            if (MayorClue && LetterFound) return false;
+            MayorClue = true;
+            LetterFound = true;
+            StateChanged?.Invoke();
+            return true;
+        }
+
+        public bool RecordIsoldaMet()
+        {
+            if (IsoldaMet) return false;
+            IsoldaMet = true;
+            StateChanged?.Invoke();
+            return true;
+        }
+
+        public bool RecordInvitationAccepted()
+        {
+            if (IsoldaInvitation) return false;
+            IsoldaInvitation = true;
             StateChanged?.Invoke();
             return true;
         }

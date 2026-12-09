@@ -153,5 +153,77 @@ namespace Temnolessk.Gameplay.Tests
             Assert.That(state.IsFirstDayEvening, Is.False);
             Assert.That(notifications, Is.Zero);
         }
+
+        [Test]
+        public void VisitingLocationsDoesNotAutomaticallyAwardClues()
+        {
+            var state = new GameState();
+
+            Assert.That(state.TryRecordFirstVisit(FirstDayLocation.Church), Is.True);
+            Assert.That(state.TryRecordFirstVisit(FirstDayLocation.Casino), Is.True);
+            Assert.That(state.CryptFound, Is.False);
+            Assert.That(state.CasinoClue, Is.False);
+            Assert.That(state.MayorClue, Is.False);
+            Assert.That(state.LetterFound, Is.False);
+        }
+
+        [Test]
+        public void StoryFactsNotifyOnlyOnChangeAndResetTogether()
+        {
+            var state = new GameState();
+            int notifications = 0;
+            state.StateChanged += () => notifications++;
+
+            Assert.That(state.RecordRumConsumed(), Is.True);
+            Assert.That(state.RecordCasinoClue(), Is.True);
+            Assert.That(state.RecordCryptFound(), Is.True);
+            Assert.That(state.RecordDeaconLetterRead(), Is.True);
+            Assert.That(state.RecordIsoldaMet(), Is.True);
+            Assert.That(state.RecordInvitationAccepted(), Is.True);
+            Assert.That(state.RecordRumConsumed(), Is.False);
+            Assert.That(state.RecordCasinoClue(), Is.False);
+            Assert.That(state.RecordCryptFound(), Is.False);
+            Assert.That(state.RecordDeaconLetterRead(), Is.False);
+            Assert.That(state.RecordIsoldaMet(), Is.False);
+            Assert.That(state.RecordInvitationAccepted(), Is.False);
+            Assert.That(state.IsIntoxicated && state.CasinoClue && state.CryptFound &&
+                state.MayorClue && state.LetterFound && state.IsoldaMet && state.IsoldaInvitation, Is.True);
+            Assert.That(notifications, Is.EqualTo(6));
+
+            state.ResetNewGame();
+
+            Assert.That(state.IsIntoxicated || state.CasinoClue || state.CryptFound ||
+                state.MayorClue || state.LetterFound || state.IsoldaMet || state.IsoldaInvitation, Is.False);
+            Assert.That(notifications, Is.EqualTo(7));
+        }
+
+        [Test]
+        public void ReadingDeaconLetterSetsBothFlagsBeforeOneNotification()
+        {
+            var state = new GameState();
+            var observed = new List<(bool clue, bool letter)>();
+            state.StateChanged += () => observed.Add((state.MayorClue, state.LetterFound));
+
+            Assert.That(state.RecordDeaconLetterRead(), Is.True);
+            Assert.That(state.RecordDeaconLetterRead(), Is.False);
+            Assert.That(observed, Is.EqualTo(new[] { (true, true) }));
+        }
+
+        [Test]
+        public void NewGameNotifiesAfterGoldVisitsAndStoryFactsAreAllReset()
+        {
+            var state = new GameState();
+            Assert.That(state.TrySpendGold(5), Is.True);
+            Assert.That(state.TryRecordFirstVisit(FirstDayLocation.Casino), Is.True);
+            Assert.That(state.RecordCasinoClue(), Is.True);
+            Assert.That(state.RecordDeaconLetterRead(), Is.True);
+            var snapshots = new List<(int gold, int visits, bool visited, bool casinoClue, bool letter, bool mayorClue)>();
+            state.StateChanged += () => snapshots.Add((state.Gold, state.LocationsVisited, state.VisitedCasino,
+                state.CasinoClue, state.LetterFound, state.MayorClue));
+
+            state.ResetNewGame();
+
+            Assert.That(snapshots, Is.EqualTo(new[] { (10, 0, false, false, false, false) }));
+        }
     }
 }
