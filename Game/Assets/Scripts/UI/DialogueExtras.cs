@@ -10,7 +10,7 @@ namespace Temnolessk.UI
     {
         private static bool introSeen;
         public bool IntroSeen=>introSeen;
-        public static void ResetSession(){introSeen=false;DialogueHistory.Clear();}
+        public static void ResetSession(){introSeen=false;DialogueHistory.Clear();PrototypeSaves.ClearPending();}
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] private static void Reset()=>ResetSession();
         private RectTransform hud, panel, plate, speaker, body, viewport, modal;
         private TMP_Text bodyText, logText;
@@ -22,6 +22,7 @@ namespace Temnolessk.UI
         private RectTransform pause, settings, confirm;
         private bool paused;
         private SettingsPanel settingsView;
+        private SaveSlotsPanel saves;
         private bool modalBusy;
         private TMP_Text confirmText;
         private System.Action confirmed;
@@ -142,17 +143,22 @@ namespace Temnolessk.UI
         private void BuildPause(Button template)
         {
             pause=Overlay("Pause menu");var card=Card(pause,"Pause panel",.30f,.13f,.70f,.87f);Heading(card,"Пауза");
-            MakeButton(card,template,"Resume","Продолжить",.13f,.68f,.87f,.80f,ClosePause);
-            MakeButton(card,template,"Settings","Настройки",.13f,.51f,.87f,.63f,OpenSettings);
-            MakeButton(card,template,"Main menu","В главное меню",.13f,.34f,.87f,.46f,()=>Ask("Вернуться в главное меню? Несохранённый прогресс будет потерян.",()=>Temnolessk.Navigation.SceneNavigation.TryLoad("MainMenu")));
-            MakeButton(card,template,"Quit","Выйти из игры",.13f,.17f,.87f,.29f,()=>Ask("Выйти из игры? Несохранённый прогресс будет потерян.",()=>ScreenFader.QuitWithFade(QuitNow)));
+            MakeButton(card,template,"Resume","Продолжить",.13f,.73f,.87f,.82f,ClosePause);
+            MakeButton(card,template,"Settings","Настройки",.13f,.43f,.87f,.52f,OpenSettings);
+            MakeButton(card,template,"Main menu","В главное меню",.13f,.28f,.87f,.37f,()=>Ask("Вернуться в главное меню? Несохранённый прогресс будет потерян.",()=>Temnolessk.Navigation.SceneNavigation.TryLoad("MainMenu")));
+            MakeButton(card,template,"Quit","Выйти из игры",.13f,.13f,.87f,.22f,()=>Ask("Выйти из игры? Несохранённый прогресс будет потерян.",()=>ScreenFader.QuitWithFade(QuitNow)));
+            MakeButton(card,template,"Save","Сохранить",.13f,.58f,.48f,.67f,()=>OpenSaves(true));
+            MakeButton(card,template,"Load","Загрузить",.52f,.58f,.87f,.67f,()=>OpenSaves(false));
             pause.gameObject.SetActive(false);
+            saves=new SaveSlotsPanel((RectTransform)transform,template,bodyText,CloseSaves);
             settingsView=new SettingsPanel((RectTransform)transform,template,bodyText,BackFromSettings,ApplyPreferences);
             settings=settingsView.Root;
             confirm=Overlay("Confirm exit");var cc=Card(confirm,"Confirm panel",.23f,.30f,.77f,.70f);confirmText=Text(Rect(cc,"Question",.08f,.40f,.92f,.89f),"",40);confirmText.alignment=TextAlignmentOptions.Center;
             MakeButton(cc,template,"Cancel","Отмена",.08f,.09f,.46f,.30f,CancelConfirm);
             MakeButton(cc,template,"Confirm","Да",.54f,.09f,.92f,.30f,()=>{if(!ScreenFader.IsBusy)confirmed?.Invoke();});confirm.gameObject.SetActive(false);
         }
+        private void OpenSaves(bool save){if(modalBusy)return;saves.Prepare(save,GetComponent<VNDialogue>(),Location);AnimateModal(pause,saves.Root);}
+        private void CloseSaves(){if(!modalBusy)AnimateModal(saves.Root,pause);}
         private void OpenSettings(){if(modalBusy)return;settingsView.Prepare();AnimateModal(pause,settings);}
         private void BackFromSettings(){if(modalBusy)return;if(settingsView.HandleEscape())return;settingsView.BeforeClose();AnimateModal(settings,pause);}
         private void Ask(string question,System.Action action){if(modalBusy)return;confirmed=action;confirmText.text=question;AnimateModal(pause,confirm);}
@@ -174,7 +180,7 @@ namespace Temnolessk.UI
             if(settingsView!=null)settingsView.Tick();
             var kb=UnityEngine.InputSystem.Keyboard.current;
             if(kb==null||!kb.escapeKey.wasPressedThisFrame||ScreenFader.IsBusy||modalBusy||!hudGroup)return;
-            if(history)CloseHistory();else if(paused){if(confirm.gameObject.activeSelf)CancelConfirm();else if(settings.gameObject.activeSelf)BackFromSettings();else ClosePause();}else if(hidden)ToggleHud();else OpenPause();
+            if(history)CloseHistory();else if(paused){if(confirm.gameObject.activeSelf)CancelConfirm();else if(saves!=null&&saves.Root.gameObject.activeSelf)CloseSaves();else if(settings.gameObject.activeSelf)BackFromSettings();else ClosePause();}else if(hidden)ToggleHud();else OpenPause();
         }
         private TMP_Text Text(RectTransform r,string text,float size){var t=r.gameObject.AddComponent<TextMeshProUGUI>();t.font=bodyText.font;t.fontSharedMaterial=bodyText.fontSharedMaterial;t.text=text;t.fontSize=size;t.color=Paper;t.alignment=TextAlignmentOptions.TopLeft;t.raycastTarget=false;return t;}
         private Button MakeButton(RectTransform parent,Button template,string name,string text,float x0,float y0,float x1,float y1,UnityEngine.Events.UnityAction action)

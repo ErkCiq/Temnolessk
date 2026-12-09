@@ -27,10 +27,10 @@ namespace Temnolessk.UI
             extras=GetComponent<DialogueExtras>();
             bodyLabel.maxVisibleCharacters=0; nextButton.interactable=false;
             yield return null;
-            intro=introStreet && extras && !extras.IntroSeen;
-            if(intro) extras.BeginIntro(introStreet);
+            intro=false; // One background per location, including the first visit.
             while(ScreenFader.IsBusy) yield return null;
-            Show(0);
+            var restored=PrototypeSaves.TakePending(gameObject.scene.name);
+            if(restored!=null){DialogueHistory.Restore(restored.history);Show(Mathf.Clamp(restored.line,0,lines.Length-1),true);}else Show(0);
         }
         private void OnDisable(){ if(typing!=null) StopCoroutine(typing);typing=null; if(bodyLabel)bodyLabel.maxVisibleCharacters=int.MaxValue; }
         public void Advance()
@@ -41,14 +41,17 @@ namespace Temnolessk.UI
             if(index+1<lines.Length)Show(index+1);
         }
         private static string Narration(string s)=> (s??"").Replace("Ты стоишь","Вы стоите").Replace("Куда отправишься?","Куда отправитесь?").Replace("Ты решаешь","Вы решаете");
-        private void Show(int i)
+        public int CurrentLine => index;
+        public bool ReadyToSave => lines!=null && lines.Length>0 && bodyLabel && nextLabel;
+        public string PendingHistoryEntry => logged || !bodyLabel ? null : (extras?extras.Location:gameObject.scene.name)+" · "+speakerLabel.text+"\n"+bodyLabel.text;
+        private void Show(int i,bool restored=false)
         {
-            index=i;logged=false;
+            index=i;logged=restored;
             speakerLabel.text=lines[i].speaker=="Рассказчик"?"Вы":lines[i].speaker;
             bodyLabel.text=Narration(lines[i].text);bodyLabel.maxVisibleCharacters=0;
             if(extras)extras.RefreshBody();
             bodyLabel.ForceMeshUpdate();nextButton.interactable=true;nextLabel.text="Далее";
-            if(DialoguePreferences.InstantText && (!extras || !extras.Blocked))Finish();else typing=StartCoroutine(Reveal(bodyLabel.textInfo.characterCount));
+            if(restored || (DialoguePreferences.InstantText && (!extras || !extras.Blocked)))Finish();else typing=StartCoroutine(Reveal(bodyLabel.textInfo.characterCount));
         }
         private IEnumerator Reveal(int count)
         {

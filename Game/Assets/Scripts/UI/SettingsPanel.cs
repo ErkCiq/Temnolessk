@@ -111,7 +111,7 @@ namespace Temnolessk.UI
             var value=Label(page,name+" value",Mathf.RoundToInt(initial)+suffix,.79f,y,1,y+.125f,27,Gold,TextAlignmentOptions.Right);
             var r=Rect(page,name+" slider",.45f,y+.015f,.77f,y+.105f);
             ImageAt(r,new Color(0,0,0,0),true);
-            var track=Rect(r,"Track",0,.37f,1,.63f);ImageAt(track,new Color(.27f,.20f,.16f),false);
+            var track=Rect(r,"Track",.035f,.37f,.965f,.63f);ImageAt(track,new Color(.27f,.20f,.16f),false);
             var fillArea=Rect(r,"Fill area",.035f,.37f,.965f,.63f);var fill=Rect(fillArea,"Fill",0,0,1,1);ImageAt(fill,Wine,false);
             var handleArea=Rect(r,"Handle area",.035f,0,.965f,1);var handle=Rect(handleArea,"Handle",0,.08f,0,.92f);handle.sizeDelta=new Vector2(23,0);var hi=ImageAt(handle,Gold,true);
             var slider=r.gameObject.AddComponent<Slider>();slider.fillRect=fill;slider.handleRect=handle;slider.targetGraphic=hi;slider.minValue=min;slider.maxValue=max;slider.wholeNumbers=true;slider.SetValueWithoutNotify(initial);
@@ -133,15 +133,15 @@ namespace Temnolessk.UI
         }
         private void OpenChoices(string title,string[] values,int selected,Action<int> apply)
         {
-            ClosePopup();BlockControls();popup=Rect(card,"Dropdown",0,0,1,1);var outside=ImageAt(popup,new Color(0,0,0,.62f),true);var blocker=popup.gameObject.AddComponent<Button>();blocker.targetGraphic=outside;blocker.transition=Selectable.Transition.None;blocker.onClick.AddListener(ClosePopup);
+            ClosePopup();BlockControls();popup=Rect(card,"Dropdown",0,0,1,1);ImageAt(popup,new Color(0,0,0,.62f),true);
             var p=Rect(popup,"Choice list",.30f,.13f,.94f,.87f);Frame(p,Ink);
             Label(p,"Heading",title,.05f,.85f,.95f,.99f,36,Gold,TextAlignmentOptions.Center);
             var view=Rect(p,"Viewport",.05f,.16f,.92f,.84f);view.gameObject.AddComponent<RectMask2D>();ImageAt(view,Color.clear,true);
             var content=Rect(view,"Items",0,1,1,1);content.pivot=new Vector2(.5f,1);
             Canvas.ForceUpdateCanvases();float h=Mathf.Max(view.rect.height,values.Length*57f+8);content.sizeDelta=new Vector2(0,h);
-            for(int i=0;i<values.Length;i++){int k=i;float top=1-(i*57f+4)/h;float bottom=top-50f/h;ButtonAt(content,"Option "+i,(i==selected?"- ":"")+values[i],.02f,bottom,.98f,top,()=>{apply(k);ClosePopup();},28);}
+            for(int i=0;i<values.Length;i++){int k=i;float top=1-(i*57f+4)/h;float bottom=top-50f/h;var option=ButtonAt(content,"Option "+i,values[i],.02f,bottom,.98f,top,()=>{apply(k);ClosePopup();},28); if(i==selected){option.GetComponentInChildren<TMP_Text>().color=Gold;var colors=option.colors;colors.normalColor=Color.white;option.colors=colors;}}
             var scroll=view.gameObject.AddComponent<ScrollRect>();scroll.viewport=view;scroll.content=content;scroll.horizontal=false;scroll.movementType=ScrollRect.MovementType.Clamped;
-            var track=Rect(p,"Scrollbar",.94f,.16f,.97f,.84f);var ti=ImageAt(track,new Color(.25f,.18f,.13f),true);var area=Rect(track,"Sliding area",0,0,1,1);var handle=Rect(area,"Handle",0,0,1,1);var hi=ImageAt(handle,Gold,true);var bar=track.gameObject.AddComponent<Scrollbar>();bar.handleRect=handle;bar.targetGraphic=hi;bar.direction=Scrollbar.Direction.BottomToTop;scroll.verticalScrollbar=bar;
+            var track=Rect(p,"Scrollbar",.94f,.16f,.97f,.84f);var ti=ImageAt(track,new Color(.25f,.18f,.13f),true);var area=Rect(track,"Sliding area",0,0,1,1);var handle=Rect(area,"Handle",0,0,1,1);var hi=ImageAt(handle,Gold,true);var bar=track.gameObject.AddComponent<Scrollbar>();bar.handleRect=handle;bar.targetGraphic=hi;bar.direction=Scrollbar.Direction.BottomToTop;scroll.verticalScrollbar=bar;track.gameObject.SetActive(h>view.rect.height+.5f);
             Canvas.ForceUpdateCanvases();scroll.verticalNormalizedPosition=1;
             ButtonAt(p,"Close","Отмена",.30f,.025f,.70f,.135f,ClosePopup,26);
         }
