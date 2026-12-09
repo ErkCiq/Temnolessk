@@ -2633,7 +2633,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "v0.0.1 / \u041F\u0440\u043E\u0442\u043E\u0442\u0438\u043F"
+  m_text: "v0.0.2 / \u041F\u0440\u043E\u0442\u043E\u0442\u0438\u043F"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 6390dbcf3b630f24b93f9420d591425a, type: 2}
   m_sharedMaterial: {fileID: -6975799781364614081, guid: 6390dbcf3b630f24b93f9420d591425a, type: 2}
