@@ -1,3 +1,4 @@
+using System;
 using NUnit.Framework;
 
 namespace Temnolessk.Gameplay.Tests
@@ -31,6 +32,7 @@ namespace Temnolessk.Gameplay.Tests
         }
 
         [TestCase(-1)]
+        [TestCase(int.MinValue)]
         [TestCase(0)]
         [TestCase(11)]
         public void InvalidSpendDoesNotChangeBalance(int amount)
@@ -39,6 +41,45 @@ namespace Temnolessk.Gameplay.Tests
 
             Assert.That(state.TrySpendGold(amount), Is.False);
             Assert.That(state.Gold, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void EconomyFlowChecksFundsAndResetsBalance()
+        {
+            var state = new GameState();
+
+            Assert.That(state.TrySpendGold(5), Is.True);
+            Assert.That(state.Gold, Is.EqualTo(5));
+            Assert.That(state.TrySpendGold(8), Is.False);
+            Assert.That(state.Gold, Is.EqualTo(5));
+
+            state.AddGold(3);
+            Assert.That(state.Gold, Is.EqualTo(8));
+
+            state.ResetNewGame();
+            Assert.That(state.Gold, Is.EqualTo(10));
+        }
+
+        [TestCase(-1)]
+        [TestCase(int.MinValue)]
+        [TestCase(0)]
+        public void InvalidCreditThrowsWithoutChangingBalance(int amount)
+        {
+            var state = new GameState();
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => state.AddGold(amount));
+            Assert.That(state.Gold, Is.EqualTo(10));
+        }
+
+        [Test]
+        public void CreditAtIntegerLimitIsSafeAndOverflowDoesNotChangeBalance()
+        {
+            var state = new GameState();
+
+            state.AddGold(int.MaxValue - state.Gold);
+            Assert.That(state.Gold, Is.EqualTo(int.MaxValue));
+            Assert.Throws<OverflowException>(() => state.AddGold(1));
+            Assert.That(state.Gold, Is.EqualTo(int.MaxValue));
         }
     }
 }

@@ -1,3 +1,5 @@
+using System;
+
 namespace Temnolessk.Gameplay
 {
     /// <summary>State for one new game; it is kept in memory, not saved to disk.</summary>
@@ -21,7 +23,6 @@ namespace Temnolessk.Gameplay
             LocationsVisited = 0;
         }
 
-        // A minimal mutation for the first stage; purchases are added separately.
         public bool TrySpendGold(int amount)
         {
             if (amount <= 0 || amount > Gold)
@@ -29,6 +30,17 @@ namespace Temnolessk.Gameplay
 
             Gold -= amount;
             return true;
+        }
+
+        public void AddGold(int amount)
+        {
+            if (amount <= 0)
+                throw new ArgumentOutOfRangeException(nameof(amount), "The amount must be positive.");
+
+            if (amount > int.MaxValue - Gold)
+                throw new OverflowException("The gold balance cannot exceed Int32.MaxValue.");
+
+            Gold += amount;
         }
     }
 }
