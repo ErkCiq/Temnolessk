@@ -359,6 +359,76 @@ namespace Temnolessk.Gameplay.Tests
             Choose("start_continue", "street_tavern", "tavern_continue", "talk_drinks");
         }
 
+        [TestCase(CombatOutcome.Victory, "pid_68", true)]
+        [TestCase(CombatOutcome.Defeat, "pid_69", false)]
+        public void HuntersOutcomeContinuesOnce(CombatOutcome outcome, string expected, bool won)
+        {
+            controller.StartNewGame();
+            Choose("start_continue", "street_tavern", "tavern_continue", "talk_room", "room_ask_offer", "quest_accept", "quest_exit", "leave_quest", "quest_arrive", "hunters_approach", "hunters_attack");
+            Assert.That(controller.TryResolveCombat("wrong", outcome), Is.False);
+            Assert.That(controller.TryResolveCombat("hunters_alchemist", (CombatOutcome)999), Is.False);
+            Assert.That(controller.TryResolveCombat("hunters_alchemist", outcome), Is.True);
+            Assert.That(controller.CurrentNode.Id, Is.EqualTo(expected));
+            Assert.That(state.HuntersDefeated, Is.EqualTo(won));
+            Assert.That(state.AlchemistHelped, Is.EqualTo(won));
+            Assert.That(state.AlchemistExiled, Is.True);
+            Assert.That(controller.TryResolveCombat("hunters_alchemist", outcome), Is.False);
+            if (won) Choose("hunters_victory_leave", "alchemist_exit_street");
+            else Choose("hunters_defeat_street");
+            Choose("street_tavern", "tavern_continue", "talk_leave");
+            Assert.That(HasChoice("leave_quest"), Is.False);
+        }
+
+        [TestCase(CombatOutcome.Victory, "pid_85")]
+        [TestCase(CombatOutcome.Defeat, "pid_86")]
+        public void VampireOutcomeReachesAuthoredResult(CombatOutcome outcome, string expected)
+        {
+            controller.StartNewGame();
+            Choose("start_continue", "street_tavern", "tavern_continue", "talk_leave", "leave_sleep", "night_street", "street_meet_stranger", "night_begin_combat");
+            Assert.That(controller.TryResolveCombat("night_vampire", outcome), Is.True);
+            Assert.That(controller.CurrentNode.Id, Is.EqualTo(expected));
+            Assert.That(controller.GetAvailableChoices(), Is.Empty);
+            Assert.That(controller.TryResolveCombat("night_vampire", outcome), Is.False);
+        }
+
+        [Test]
+        public void NarrativeSaveRoundTripRestoresNodeWithoutReplayingActions()
+        {
+            GoToDrinks();
+            Choose("drinks_rum");
+            string json = JsonUtility.ToJson(controller.ExportState());
+            NarrativeSaveData saved = JsonUtility.FromJson<NarrativeSaveData>(json);
+            Choose("rum_drink");
+            int notifications = 0;
+            state.StateChanged += () => { notifications++; Assert.That(controller.CurrentNode.Id, Is.EqualTo("pid_5")); };
+            Assert.That(controller.TryRestoreState(saved), Is.True);
+            Assert.That(state.Gold, Is.EqualTo(8));
+            Assert.That(state.IsIntoxicated, Is.False);
+            Assert.That(notifications, Is.EqualTo(1));
+            saved.NodeId = "missing";
+            Assert.That(controller.TryRestoreState(saved), Is.False);
+            Assert.That(state.Gold, Is.EqualTo(8));
+            Assert.That(controller.CurrentNode.Id, Is.EqualTo("pid_5"));
+            Assert.That(notifications, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void RestoringCombatNodeDoesNotRepeatEntryActionAndCanAcceptResult()
+        {
+            controller.StartNewGame();
+            Choose("start_continue", "street_tavern", "tavern_continue", "talk_leave", "leave_sleep", "night_street", "street_meet_stranger", "night_begin_combat");
+            NarrativeSaveData saved = controller.ExportState();
+            Assert.That(controller.TryResolveCombat("night_vampire", CombatOutcome.Victory), Is.True);
+            int notifications = 0;
+            state.StateChanged += () => notifications++;
+            Assert.That(controller.TryRestoreState(saved), Is.True);
+            Assert.That(controller.CurrentNode.Id, Is.EqualTo("pid_83"));
+            Assert.That(state.NightFightStarted && state.NightWounded, Is.True);
+            Assert.That(notifications, Is.EqualTo(1));
+            Assert.That(controller.TryResolveCombat("night_vampire", CombatOutcome.Defeat), Is.True);
+            Assert.That(controller.CurrentNode.Id, Is.EqualTo("pid_86"));
+        }
+
         private bool HasChoice(string id)
         {
             return controller.GetAvailableChoices().Any(choice => choice.Id == id);

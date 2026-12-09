@@ -3,6 +3,14 @@ using System.Collections.Generic;
 
 namespace Temnolessk.Gameplay.Narrative
 {
+    [Serializable]
+    public sealed class NarrativeSaveData
+    {
+        public int Version;
+        public string NodeId;
+        public GameStateSnapshot State;
+    }
+
     /// <summary>Runs a validated story against an existing, shared game state.</summary>
     public sealed class NarrativeController : IDisposable
     {
@@ -34,6 +42,25 @@ namespace Temnolessk.Gameplay.Narrative
             Transition(start, null, true);
         }
 
+        /// <summary>Returns a detached snapshot for the caller's storage system.</summary>
+        public NarrativeSaveData ExportState()
+        {
+            EnsureUsable();
+            if (changing || CurrentNode == null)
+                throw new InvalidOperationException("Narrative is not ready to be saved.");
+            return new NarrativeSaveData { Version = 1, NodeId = CurrentNode.Id, State = State.ExportState() };
+        }
+
+        /// <summary>Restores state and node together without re-executing entry actions.</summary>
+        public bool TryRestoreState(NarrativeSaveData saved)
+        {
+            EnsureUsable();
+            NarrativeNode target;
+            if (changing || saved == null || saved.Version != 1 ||
+                !Story.TryGetNode(saved.NodeId, out target) || !GameState.IsValidSnapshot(saved.State)) return false;
+            return Transition(target, null, false, saved.State);
+        }
+
         /// <summary>Returns a snapshot; reading choices never executes story actions.</summary>
         public IReadOnlyList<NarrativeChoice> GetAvailableChoices()
         {
@@ -63,6 +90,27 @@ namespace Temnolessk.Gameplay.Narrative
             return false;
         }
 
+        /// <summary>Continues from the current handoff after receiving a combat result.</summary>
+        public bool TryResolveCombat(string encounterId, CombatOutcome outcome)
+        {
+            EnsureUsable();
+            if (changing || CurrentNode == null || CurrentNode.Kind != NarrativeNodeKind.CombatHandoff ||
+                !string.Equals(CurrentNode.EncounterId, encounterId, StringComparison.Ordinal)) return false;
+            string key;
+            switch (outcome)
+            {
+                case CombatOutcome.Victory: key = "victory"; break;
+                case CombatOutcome.Defeat: key = "defeat"; break;
+                default: return false;
+            }
+            string targetId;
+            NarrativeNode target;
+            if (!CurrentNode.CombatOutcomes.TryGetValue(key, out targetId) ||
+                !Story.TryGetNode(targetId, out target) ||
+                (target.EntryAction != null && !target.EntryAction.CanApply(State))) return false;
+            return Transition(target, target.EntryAction, false);
+        }
+
         public void Dispose()
         {
             if (disposed) return;
@@ -80,7 +128,7 @@ namespace Temnolessk.Gameplay.Narrative
             return action == null || action.CanApply(State);
         }
 
-        private bool Transition(NarrativeNode target, NarrativeAction action, bool reset)
+        private bool Transition(NarrativeNode target, NarrativeAction action, bool reset, GameStateSnapshot restored = null)
         {
             bool committed = false;
             changing = true;
@@ -90,6 +138,7 @@ namespace Temnolessk.Gameplay.Narrative
                 try
                 {
                     if (reset) State.ResetNewGame();
+                    else if (restored != null && !State.TryRestoreState(restored)) return false;
                     else if (action != null && !action.TryApply(State)) return false;
                     CurrentNode = target;
                     committed = true;
