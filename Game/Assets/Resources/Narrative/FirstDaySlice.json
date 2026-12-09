@@ -1,0 +1,129 @@
+{
+  "startNodeId": "pid_38",
+  "nodes": [
+    {
+      "id": "pid_38", "sourcePassageId": "38", "backgroundId": "street", "text": "",
+      "choices": [ { "id": "start_continue", "text": "Продолжить.", "targetNodeId": "pid_37" } ]
+    },
+    {
+      "id": "pid_37", "sourcePassageId": "37", "backgroundId": "street", "text": "",
+      "choices": [
+        { "id": "street_tavern", "text": "Отправиться в трактир.", "targetNodeId": "pid_27" },
+        { "id": "street_church", "text": "Направиться в церковь.", "targetNodeId": "pid_39",
+          "conditions": [ { "kind": "can_record_visit", "name": "church" } ] }
+      ]
+    },
+    {
+      "id": "pid_27", "sourcePassageId": "27", "backgroundId": "tavern",
+      "text": "Перед вами трактир — старый, но ухоженный. Изнутри доносится гул голосов и запах горячей еды.",
+      "choices": [ { "id": "tavern_continue", "text": "Продолжить.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_1", "sourcePassageId": "1", "backgroundId": "tavern",
+      "text": "В трактире шумно. За столами сидят возчики, наёмники и люди, которым, кажется, всё равно, где проводить вечер. Смех то и дело перекрывает звон кружек. За стойкой хозяйничает грузный трактирщик. Вы подходите ближе.\n\nТрактирщик: Добрый вечер. Чего желаете, путник?",
+      "choices": [
+        { "id": "talk_drinks", "text": "Мне чего-нибудь выпить.", "targetNodeId": "pid_2" },
+        { "id": "talk_city", "text": "Как обстановка в городе?", "targetNodeId": "pid_3" },
+        { "id": "talk_leave", "text": "Мне пора.", "targetNodeId": "pid_4" }
+      ]
+    },
+    {
+      "id": "pid_2", "sourcePassageId": "2", "backgroundId": "tavern", "speaker": "Трактирщик",
+      "text": "Вода — одно золотое. Ром — два. Выбирай.",
+      "choices": [
+        { "id": "drinks_rum", "text": "Ром.", "targetNodeId": "pid_5",
+          "conditions": [ { "kind": "gold_at_least", "value": 2 } ],
+          "actions": [ { "kind": "spend_gold", "value": 2 } ] },
+        { "id": "drinks_water", "text": "Вода.", "targetNodeId": "pid_6",
+          "conditions": [ { "kind": "gold_at_least", "value": 1 } ],
+          "actions": [ { "kind": "spend_gold", "value": 1 } ] },
+        { "id": "drinks_leave", "text": "Мне пора.", "targetNodeId": "pid_4" }
+      ]
+    },
+    {
+      "id": "pid_3", "sourcePassageId": "3", "backgroundId": "tavern", "speaker": "Трактирщик",
+      "text": "Завтра у бургомистра праздник — именины супруги. Будет приём, музыка, столы ломиться будут. Старый богач умеет устраивать шум, когда дело касается его семьи.",
+      "choices": [ { "id": "city_back", "text": "Ясно.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_4", "sourcePassageId": "4", "backgroundId": "tavern", "text": "",
+      "choices": [ { "id": "leave_street", "text": "Уйти на улицу.", "targetNodeId": "pid_37" } ]
+    },
+    {
+      "id": "pid_5", "sourcePassageId": "5", "backgroundId": "tavern",
+      "text": "Вы отсчитываете два золотых. Трактирщик ставит перед вами мутную кружку.",
+      "choices": [
+        { "id": "rum_drink", "text": "Отпить из кружки.", "targetNodeId": "pid_8" },
+        { "id": "rum_leave", "text": "Не пить ром.", "targetNodeId": "pid_9" }
+      ]
+    },
+    {
+      "id": "pid_8", "sourcePassageId": "8", "backgroundId": "tavern",
+      "text": "Первый глоток обжигает горло. На втором вы понимаете, что ром отвратителен: резкий, кислый и крепкий настолько, что хочется проверить, не разбавляли ли его чем-то из конюшни.",
+      "onEnter": [ { "kind": "record_fact", "name": "rum_consumed" } ],
+      "choices": [ { "id": "rum_drunk_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_9", "sourcePassageId": "9", "backgroundId": "tavern",
+      "text": "Вы отодвигаете кружку. Трактирщик пожимает плечами — его это, похоже, не заботит.",
+      "choices": [ { "id": "rum_left_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_6", "sourcePassageId": "6", "backgroundId": "tavern",
+      "text": "Один золотой исчезает в ладони трактирщика. Он пододвигает вам кружку воды.",
+      "choices": [
+        { "id": "water_drink", "text": "Отпить из кружки.", "targetNodeId": "pid_10" },
+        { "id": "water_leave", "text": "Не пить воду.", "targetNodeId": "pid_11" }
+      ]
+    },
+    {
+      "id": "pid_10", "sourcePassageId": "10", "backgroundId": "tavern",
+      "text": "Вода прохладная и чистая. После дороги это почти роскошь.",
+      "choices": [ { "id": "water_drunk_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_11", "sourcePassageId": "11", "backgroundId": "tavern",
+      "text": "Вы оставляете кружку нетронутой.",
+      "choices": [ { "id": "water_left_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_39", "sourcePassageId": "39", "backgroundId": "church",
+      "text": "Церковь стоит на небольшом возвышении. Её каменные стены выглядят куда крепче, чем большинство домов Темнолесска. У входа тихо: лишь ветер шевелит выцветшие ленты на дверях.",
+      "onEnter": [ { "kind": "record_visit", "name": "church" } ],
+      "choices": [
+        { "id": "church_enter", "text": "Войти в церковь.", "targetNodeId": "pid_56" },
+        { "id": "church_outside_street", "text": "Вернуться на улицу.", "targetNodeId": "pid_37" }
+      ]
+    },
+    {
+      "id": "pid_56", "sourcePassageId": "56", "backgroundId": "church",
+      "text": "Внутри прохладно и тихо. Вдоль стен стоят скамьи, перед алтарём горят свечи. Воздух пахнет ладаном и старым камнем. У боковой двери вас встречает служитель в тёмной рясе.\n\nСлужитель: Если ищете Дьякона, он занят. Для молитвы храм открыт.\n\nСам Дьякон появляется в глубине зала лишь на мгновение. Бледный, аккуратный, с мягким голосом. Он приветствует пожилую прихожанку, выслушивает её и исчезает за внутренней дверью. Ничего необычного — по крайней мере, на первый взгляд.",
+      "choices": [
+        { "id": "church_inspect", "text": "Осмотреть церковь.", "targetNodeId": "pid_57" },
+        { "id": "church_leave", "text": "Покинуть церковь.", "targetNodeId": "pid_37" }
+      ]
+    },
+    {
+      "id": "pid_57", "sourcePassageId": "57", "backgroundId": "church",
+      "text": "Вы обходите зал, задерживаясь у боковых ниш. За алтарём ковёр лежит неровно. Под его краем видна старая каменная плита, а на камне — тонкая полоса свежей пыли, будто его недавно двигали.\n\nНа стене рядом с алтарём висит потемневшая табличка с именами прежних настоятелей. Некоторые даты стёрлись, но несколько имён повторяются чаще других.",
+      "choices": [
+        { "id": "inspect_slab", "text": "Осмотреть плиту внимательнее.", "targetNodeId": "pid_59" },
+        { "id": "inspect_back", "text": "Вернуться в зал.", "targetNodeId": "pid_56" }
+      ]
+    },
+    {
+      "id": "pid_59", "sourcePassageId": "59", "backgroundId": "church",
+      "text": "Вы надавливаете на край плиты. Сначала ничего не происходит, затем камень сдвигается с глухим скрежетом. Под ним открывается узкая лестница. Из щели тянет сухим холодом.\n\nСверху доносится шорох шагов. Вы можете спуститься быстро, пока вас не заметили, или закрыть проход и уйти.",
+      "choices": [
+        { "id": "slab_crypt", "text": "Спуститься в крипту.", "targetNodeId": "pid_60" },
+        { "id": "slab_close", "text": "Закрыть плиту и уйти.", "targetNodeId": "pid_56" }
+      ]
+    },
+    {
+      "id": "pid_60", "sourcePassageId": "60", "backgroundId": "crypt",
+      "text": "Лестница приводит в низкое помещение. Вдоль стен стоят каменные саркофаги; несколько крышек сдвинуты. В нишах лежат люди — неподвижные, бледные, с закрытыми глазами. На одном лице видны длинные клыки. Это не покойники. Это вампиры, спящие под церковью.\n\nВы не знаете, сколько их здесь и когда они проснутся. Где-то наверху скрипит дверь. Пора уходить.",
+      "onEnter": [ { "kind": "record_fact", "name": "crypt_found" } ],
+      "choices": [ { "id": "crypt_leave", "text": "Тихо подняться обратно.", "targetNodeId": "pid_56" } ]
+    }
+  ]
+}

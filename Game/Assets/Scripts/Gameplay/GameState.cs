@@ -30,6 +30,36 @@ namespace Temnolessk.Gameplay
 
         public event Action StateChanged;
 
+        // Narrative transitions defer the notification until their node and state agree.
+        private int notificationDeferrals;
+        private bool notificationPending;
+
+        internal void BeginNarrativeChange()
+        {
+            notificationDeferrals++;
+        }
+
+        internal void EndNarrativeChange()
+        {
+            if (notificationDeferrals <= 0)
+                throw new InvalidOperationException("No narrative change is in progress.");
+
+            notificationDeferrals--;
+            if (notificationDeferrals == 0 && notificationPending)
+            {
+                notificationPending = false;
+                StateChanged?.Invoke();
+            }
+        }
+
+        private void NotifyStateChanged()
+        {
+            if (notificationDeferrals > 0)
+                notificationPending = true;
+            else
+                StateChanged?.Invoke();
+        }
+
         public GameState()
         {
             ResetNewGame();
@@ -51,7 +81,7 @@ namespace Temnolessk.Gameplay
             LetterFound = false;
             IsoldaMet = false;
             IsoldaInvitation = false;
-            StateChanged?.Invoke();
+            NotifyStateChanged();
         }
 
         public bool TrySpendGold(int amount)
@@ -60,7 +90,7 @@ namespace Temnolessk.Gameplay
                 return false;
 
             Gold -= amount;
-            StateChanged?.Invoke();
+            NotifyStateChanged();
             return true;
         }
 
@@ -73,7 +103,7 @@ namespace Temnolessk.Gameplay
                 throw new OverflowException("The gold balance cannot exceed Int32.MaxValue.");
 
             Gold += amount;
-            StateChanged?.Invoke();
+            NotifyStateChanged();
         }
 
         /// <summary>
@@ -103,7 +133,7 @@ namespace Temnolessk.Gameplay
             }
 
             LocationsVisited++;
-            StateChanged?.Invoke();
+            NotifyStateChanged();
             return true;
         }
 
@@ -112,7 +142,7 @@ namespace Temnolessk.Gameplay
         {
             if (IsIntoxicated) return false;
             IsIntoxicated = true;
-            StateChanged?.Invoke();
+            NotifyStateChanged();
             return true;
         }
 
@@ -120,7 +150,7 @@ namespace Temnolessk.Gameplay
         {
             if (CasinoClue) return false;
             CasinoClue = true;
-            StateChanged?.Invoke();
+            NotifyStateChanged();
             return true;
         }
 
@@ -128,7 +158,7 @@ namespace Temnolessk.Gameplay
         {
             if (CryptFound) return false;
             CryptFound = true;
-            StateChanged?.Invoke();
+            NotifyStateChanged();
             return true;
         }
 
@@ -137,7 +167,7 @@ namespace Temnolessk.Gameplay
             if (MayorClue && LetterFound) return false;
             MayorClue = true;
             LetterFound = true;
-            StateChanged?.Invoke();
+            NotifyStateChanged();
             return true;
         }
 
@@ -145,7 +175,7 @@ namespace Temnolessk.Gameplay
         {
             if (IsoldaMet) return false;
             IsoldaMet = true;
-            StateChanged?.Invoke();
+            NotifyStateChanged();
             return true;
         }
 
@@ -153,7 +183,7 @@ namespace Temnolessk.Gameplay
         {
             if (IsoldaInvitation) return false;
             IsoldaInvitation = true;
-            StateChanged?.Invoke();
+            NotifyStateChanged();
             return true;
         }
     }
