@@ -1,0 +1,330 @@
+{
+  "startNodeId": "pid_38",
+  "nodes": [
+    {
+      "id": "pid_38", "sourcePassageId": "38", "backgroundId": "street", "text": "",
+      "choices": [ { "id": "start_continue", "text": "Продолжить.", "targetNodeId": "pid_37" } ]
+    },
+    {
+      "id": "pid_37", "sourcePassageId": "37", "backgroundId": "street", "text": "",
+      "choices": [
+        { "id": "street_tavern", "text": "Отправиться в трактир.", "targetNodeId": "pid_27" },
+        { "id": "street_church", "text": "Направиться в церковь.", "targetNodeId": "pid_39",
+          "conditions": [ { "kind": "can_record_visit", "name": "church" } ] },
+        { "id": "street_casino", "text": "Пойти в казино.", "targetNodeId": "pid_40",
+          "conditions": [ { "kind": "can_record_visit", "name": "casino" } ] },
+        { "id": "street_sleep", "text": "Заночевать на улице.", "targetNodeId": "pid_42",
+          "conditions": [ { "kind": "first_day_evening" } ] }
+      ]
+    },
+    {
+      "id": "pid_27", "sourcePassageId": "27", "backgroundId": "tavern",
+      "text": "Перед вами трактир — старый, но ухоженный. Изнутри доносится гул голосов и запах горячей еды.",
+      "choices": [ { "id": "tavern_continue", "text": "Продолжить.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_1", "sourcePassageId": "1", "backgroundId": "tavern",
+      "text": "В трактире шумно. За столами сидят возчики, наёмники и люди, которым, кажется, всё равно, где проводить вечер. Смех то и дело перекрывает звон кружек. За стойкой хозяйничает грузный трактирщик. Вы подходите ближе.\n\nТрактирщик: Добрый вечер. Чего желаете, путник?",
+      "choices": [
+        { "id": "talk_drinks", "text": "Мне чего-нибудь выпить.", "targetNodeId": "pid_2" },
+        { "id": "talk_city", "text": "Как обстановка в городе?", "targetNodeId": "pid_3" },
+        { "id": "talk_room", "text": "Мне нужно снять комнату.", "targetNodeId": "pid_18" },
+        { "id": "talk_leave", "text": "Мне пора.", "targetNodeId": "pid_4" }
+      ]
+    },
+    {
+      "id": "pid_2", "sourcePassageId": "2", "backgroundId": "tavern", "speaker": "Трактирщик",
+      "text": "Вода — одно золотое. Ром — два. Выбирай.",
+      "choices": [
+        { "id": "drinks_rum", "text": "Ром.", "targetNodeId": "pid_5",
+          "conditions": [ { "kind": "gold_at_least", "value": 2 } ],
+          "actions": [ { "kind": "spend_gold", "value": 2 } ] },
+        { "id": "drinks_water", "text": "Вода.", "targetNodeId": "pid_6",
+          "conditions": [ { "kind": "gold_at_least", "value": 1 } ],
+          "actions": [ { "kind": "spend_gold", "value": 1 } ] },
+        { "id": "drinks_leave", "text": "Мне пора.", "targetNodeId": "pid_4" }
+      ]
+    },
+    {
+      "id": "pid_3", "sourcePassageId": "3", "backgroundId": "tavern", "speaker": "Трактирщик",
+      "text": "Завтра у бургомистра праздник — именины супруги. Будет приём, музыка, столы ломиться будут. Старый богач умеет устраивать шум, когда дело касается его семьи.",
+      "choices": [ { "id": "city_back", "text": "Ясно.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_4", "sourcePassageId": "4", "backgroundId": "tavern", "text": "",
+      "choices": [
+        { "id": "leave_quest", "text": "Отправиться за ящиком к алхимику.", "targetNodeId": "pid_28",
+          "conditions": [ { "kind": "fact_true", "name": "box_quest_active" } ] },
+        { "id": "leave_sleep", "text": "Пойти спать.", "targetNodeId": "pid_26" },
+        { "id": "leave_street", "text": "Уйти на улицу.", "targetNodeId": "pid_37" }
+      ]
+    },
+    {
+      "id": "pid_5", "sourcePassageId": "5", "backgroundId": "tavern",
+      "text": "Вы отсчитываете два золотых. Трактирщик ставит перед вами мутную кружку.",
+      "choices": [
+        { "id": "rum_drink", "text": "Отпить из кружки.", "targetNodeId": "pid_8" },
+        { "id": "rum_leave", "text": "Не пить ром.", "targetNodeId": "pid_9" }
+      ]
+    },
+    {
+      "id": "pid_8", "sourcePassageId": "8", "backgroundId": "tavern",
+      "text": "Первый глоток обжигает горло. На втором вы понимаете, что ром отвратителен: резкий, кислый и крепкий настолько, что хочется проверить, не разбавляли ли его чем-то из конюшни.",
+      "onEnter": [ { "kind": "record_fact", "name": "rum_consumed" } ],
+      "choices": [ { "id": "rum_drunk_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_9", "sourcePassageId": "9", "backgroundId": "tavern",
+      "text": "Вы отодвигаете кружку. Трактирщик пожимает плечами — его это, похоже, не заботит.",
+      "choices": [ { "id": "rum_left_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_6", "sourcePassageId": "6", "backgroundId": "tavern",
+      "text": "Один золотой исчезает в ладони трактирщика. Он пододвигает вам кружку воды.",
+      "choices": [
+        { "id": "water_drink", "text": "Отпить из кружки.", "targetNodeId": "pid_10" },
+        { "id": "water_leave", "text": "Не пить воду.", "targetNodeId": "pid_11" }
+      ]
+    },
+    {
+      "id": "pid_10", "sourcePassageId": "10", "backgroundId": "tavern",
+      "text": "Вода прохладная и чистая. После дороги это почти роскошь.",
+      "choices": [ { "id": "water_drunk_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_11", "sourcePassageId": "11", "backgroundId": "tavern",
+      "text": "Вы оставляете кружку нетронутой.",
+      "choices": [ { "id": "water_left_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
+    },
+    {
+      "id": "pid_39", "sourcePassageId": "39", "backgroundId": "church",
+      "text": "Церковь стоит на небольшом возвышении. Её каменные стены выглядят куда крепче, чем большинство домов Темнолесска. У входа тихо: лишь ветер шевелит выцветшие ленты на дверях.",
+      "onEnter": [ { "kind": "record_visit", "name": "church" } ],
+      "choices": [
+        { "id": "church_enter", "text": "Войти в церковь.", "targetNodeId": "pid_56" },
+        { "id": "church_outside_street", "text": "Вернуться на улицу.", "targetNodeId": "pid_37" }
+      ]
+    },
+    {
+      "id": "pid_56", "sourcePassageId": "56", "backgroundId": "church",
+      "text": "Внутри прохладно и тихо. Вдоль стен стоят скамьи, перед алтарём горят свечи. Воздух пахнет ладаном и старым камнем. У боковой двери вас встречает служитель в тёмной рясе.\n\nСлужитель: Если ищете Дьякона, он занят. Для молитвы храм открыт.\n\nСам Дьякон появляется в глубине зала лишь на мгновение. Бледный, аккуратный, с мягким голосом. Он приветствует пожилую прихожанку, выслушивает её и исчезает за внутренней дверью. Ничего необычного — по крайней мере, на первый взгляд.",
+      "choices": [
+        { "id": "church_inspect", "text": "Осмотреть церковь.", "targetNodeId": "pid_57" },
+        { "id": "church_leave", "text": "Покинуть церковь.", "targetNodeId": "pid_37" }
+      ]
+    },
+    {
+      "id": "pid_57", "sourcePassageId": "57", "backgroundId": "church",
+      "text": "Вы обходите зал, задерживаясь у боковых ниш. За алтарём ковёр лежит неровно. Под его краем видна старая каменная плита, а на камне — тонкая полоса свежей пыли, будто его недавно двигали.\n\nНа стене рядом с алтарём висит потемневшая табличка с именами прежних настоятелей. Некоторые даты стёрлись, но несколько имён повторяются чаще других.",
+      "choices": [
+        { "id": "inspect_slab", "text": "Осмотреть плиту внимательнее.", "targetNodeId": "pid_59" },
+        { "id": "inspect_back", "text": "Вернуться в зал.", "targetNodeId": "pid_56" }
+      ]
+    },
+    {
+      "id": "pid_59", "sourcePassageId": "59", "backgroundId": "church",
+      "text": "Вы надавливаете на край плиты. Сначала ничего не происходит, затем камень сдвигается с глухим скрежетом. Под ним открывается узкая лестница. Из щели тянет сухим холодом.\n\nСверху доносится шорох шагов. Вы можете спуститься быстро, пока вас не заметили, или закрыть проход и уйти.",
+      "choices": [
+        { "id": "slab_crypt", "text": "Спуститься в крипту.", "targetNodeId": "pid_60" },
+        { "id": "slab_close", "text": "Закрыть плиту и уйти.", "targetNodeId": "pid_56" }
+      ]
+    },
+    {
+      "id": "pid_60", "sourcePassageId": "60", "backgroundId": "crypt",
+      "text": "Лестница приводит в низкое помещение. Вдоль стен стоят каменные саркофаги; несколько крышек сдвинуты. В нишах лежат люди — неподвижные, бледные, с закрытыми глазами. На одном лице видны длинные клыки. Это не покойники. Это вампиры, спящие под церковью.\n\nВы не знаете, сколько их здесь и когда они проснутся. Где-то наверху скрипит дверь. Пора уходить.",
+      "onEnter": [ { "kind": "record_fact", "name": "crypt_found" } ],
+      "choices": [ { "id": "crypt_leave", "text": "Тихо подняться обратно.", "targetNodeId": "pid_56" } ]
+    },
+    {
+      "id": "pid_18", "sourcePassageId": "18", "backgroundId": "tavern", "speaker": "Трактирщик",
+      "text": "Комната стоит восемь золотых. Есть деньги?",
+      "choices": [
+        { "id": "room_buy", "text": "Купить комнату за 8 золотых.", "targetNodeId": "pid_20" },
+        { "id": "room_ask_offer", "text": "Попросить место подешевле.", "targetNodeId": "pid_19_offer",
+          "conditions": [ { "kind": "fact_false", "name": "box_quest_active" } ] },
+        { "id": "room_ask_active", "text": "Попросить место подешевле.", "targetNodeId": "pid_19_active",
+          "conditions": [ { "kind": "fact_true", "name": "box_quest_active" } ] },
+        { "id": "room_back", "text": "К разговору.", "targetNodeId": "pid_1" }
+      ]
+    },
+    {
+      "id": "pid_19_offer", "sourcePassageId": "19", "backgroundId": "tavern", "speaker": "Трактирщик",
+      "text": "Есть койка в конюшне — три золотых. Нужно забрать у алхимика ящик. Ничего сложного. Возьмёшься?",
+      "choices": [
+        { "id": "quest_accept", "text": "Возьмусь.", "targetNodeId": "pid_25" },
+        { "id": "offer_stable", "text": "Переночевать в конюшне.", "targetNodeId": "pid_24" },
+        { "id": "offer_back", "text": "К разговору.", "targetNodeId": "pid_1" }
+      ]
+    },
+    {
+      "id": "pid_19_active", "sourcePassageId": "19", "backgroundId": "tavern", "text": "",
+      "choices": [
+        { "id": "active_stable", "text": "Переночевать в конюшне.", "targetNodeId": "pid_24" },
+        { "id": "active_back", "text": "К разговору.", "targetNodeId": "pid_1" }
+      ]
+    },
+    {
+      "id": "pid_20", "sourcePassageId": "20", "backgroundId": "tavern",
+      "text": "Трактирщик берёт деньги и протягивает вам ключ. Дверь комнаты запирается изнутри.",
+      "onEnter": [ { "kind": "book_lodging", "name": "room" } ],
+      "choices": [
+        { "id": "room_booked_back", "text": "К разговору.", "targetNodeId": "pid_1" },
+        { "id": "room_booked_sleep", "text": "Пора спать.", "targetNodeId": "pid_26" }
+      ]
+    },
+    {
+      "id": "pid_24", "sourcePassageId": "24", "backgroundId": "tavern",
+      "text": "Трактирщик указывает на дверь во двор. В конюшне пахнет сеном и лошадьми, но крыша хотя бы над головой.",
+      "onEnter": [ { "kind": "book_lodging", "name": "stable" } ],
+      "choices": [
+        { "id": "stable_booked_back", "text": "К разговору.", "targetNodeId": "pid_1" },
+        { "id": "stable_booked_sleep", "text": "Пора спать.", "targetNodeId": "pid_26" }
+      ]
+    },
+    {
+      "id": "pid_25", "sourcePassageId": "25", "backgroundId": "tavern",
+      "text": "Трактирщик: Вот и славно. Только не задерживайся — ящик нужен сегодня.\n\nОн объясняет дорогу до дома алхимика и просит не задавать лишних вопросов.",
+      "onEnter": [ { "kind": "record_fact", "name": "box_quest_active" } ],
+      "choices": [
+        { "id": "quest_talk", "text": "К разговору.", "targetNodeId": "pid_1" },
+        { "id": "quest_exit", "text": "Уйти.", "targetNodeId": "pid_4" }
+      ]
+    },
+    {
+      "id": "pid_28", "sourcePassageId": "28", "backgroundId": "street",
+      "text": "Вы идёте через Мясную улицу, сворачиваете в Яблочный переулок и выходите на Лесную — к восточной окраине города. Здесь дома стоят реже, а за последними заборами уже подступают заросли. Воздух неожиданно свежий, с терпким запахом трав.",
+      "choices": [ { "id": "quest_arrive", "text": "Продолжить.", "targetNodeId": "pid_29" } ]
+    },
+    {
+      "id": "pid_29", "sourcePassageId": "29", "backgroundId": "alchemist_house",
+      "text": "Дом алхимика находится в конце улицы. У входа собрались трое незнакомцев. Один возится с замком, второй нетерпеливо переминается с ноги на ногу, а третий — высокий, широкоплечий — наблюдает за ними. Вас пока не заметили.",
+      "choices": [
+        { "id": "hunters_inspect", "text": "Осмотреть компанию.", "targetNodeId": "pid_30" },
+        { "id": "hunters_approach", "text": "Подойти к ним.", "targetNodeId": "pid_31" },
+        { "id": "hunters_leave", "text": "Уйти.", "targetNodeId": "pid_32" }
+      ]
+    },
+    {
+      "id": "pid_30", "sourcePassageId": "30", "backgroundId": "alchemist_house",
+      "text": "Все трое одеты по-дорожному, но снаряжение у них добротное. На плаще высокого заметен небольшой знак — стилизованное солнце, перечёркнутое клинком. Тот, что у замка, работает спокойно и уверенно. Третий не может стоять на месте.\n\nЭто не обычные грабители. Похоже, они пришли сюда с определённой целью.",
+      "choices": [ { "id": "hunters_inspected_back", "text": "Продолжить.", "targetNodeId": "pid_29" } ]
+    },
+    {
+      "id": "pid_31", "sourcePassageId": "31", "backgroundId": "alchemist_house",
+      "text": "Вы выходите из укрытия. Высокий сразу поворачивается к вам, а тот, что возился с замком, убирает отмычку.\n\nВысокий: Чего надо?\n\nВы: Я ищу алхимика. Мне поручили забрать у него ящик.\n\nМужчины переглядываются. Нервный усмехается.\n\nВысокий: Значит, ты по делу. Тогда послушай: этот алхимик помогал тем, кто травит город. Мы пришли велеть ему убираться из Темнолесска. Не мешай — и разойдёмся мирно.",
+      "choices": [
+        { "id": "hunters_attack", "text": "Напасть на охотников.", "targetNodeId": "pid_50" },
+        { "id": "hunters_agree_leave", "text": "Согласиться и отойти.", "targetNodeId": "pid_32" }
+      ]
+    },
+    {
+      "id": "pid_32", "sourcePassageId": "32", "backgroundId": "street",
+      "text": "Вы решаете не вмешиваться. Незнакомцы провожают вас настороженными взглядами.",
+      "choices": [ { "id": "hunters_return_street", "text": "Продолжить.", "targetNodeId": "pid_37" } ]
+    },
+    {
+      "id": "pid_50", "sourcePassageId": "50", "backgroundId": "alchemist_house",
+      "kind": "combat_handoff", "encounterId": "hunters_alchemist",
+      "text": "Высокий отступает на шаг и выхватывает оружие. Двое остальных занимают позиции у выхода.\n\nВысокий: Последний раз предупреждаю. Отойди.\n\nВы понимаете, что разговор окончен."
+    },
+    {
+      "id": "pid_40", "sourcePassageId": "40", "backgroundId": "casino",
+      "text": "Казино занимает добротное каменное здание в центре города. За окнами мерцают огни, а у входа стоят двое вышколенных охранников. Здесь слишком чисто и спокойно для города, где на каждом углу видна бедность.",
+      "onEnter": [ { "kind": "record_visit", "name": "casino" } ],
+      "choices": [
+        { "id": "casino_enter", "text": "Войти в казино.", "targetNodeId": "pid_53" },
+        { "id": "casino_outside_street", "text": "Вернуться на улицу.", "targetNodeId": "pid_37" }
+      ]
+    },
+    {
+      "id": "pid_53", "sourcePassageId": "53", "backgroundId": "casino",
+      "text": "Внутри тепло, сухо и почти неприлично чисто. За столами играют люди в добротных камзолах; несколько местных сидят чуть поодаль, стараясь не привлекать внимания. Служители разносят напитки, не задерживаясь ни у одного стола дольше необходимого.\n\nУ дальней стены — дверь без вывески. Двое охранников стоят так, чтобы видеть и её, и весь зал. За стойкой распоряжается управляющий.\n\nСлужитель: Добро пожаловать. Желаете сыграть?",
+      "choices": [
+        { "id": "casino_observe", "text": "Осмотреть охрану и персонал.", "targetNodeId": "pid_54" },
+        { "id": "casino_manager", "text": "Поговорить с управляющим о владельце.", "targetNodeId": "pid_55" },
+        { "id": "casino_players", "text": "Посмотреть на игроков.", "targetNodeId": "pid_63" },
+        { "id": "casino_leave", "text": "Покинуть казино.", "targetNodeId": "pid_37" }
+      ]
+    },
+    {
+      "id": "pid_54", "sourcePassageId": "54", "backgroundId": "casino",
+      "text": "Вы делаете вид, что рассматриваете столы. Охранники почти не следят за игроками и совсем не смотрят на кассу. Их внимание приковано к закрытому коридору.\n\nКогда один из посетителей пытается пройти туда, служитель мягко останавливает его. Улыбка не сходит с лица, но рука уже лежит на локте гостя. Тот сразу отступает.\n\nЧерез минуту из коридора выходит мужчина в дорожном плаще. Он коротко переговаривается с управляющим; тот слушает его не как подчинённый хозяина, а как человек, которому передали приказ.",
+      "onEnter": [ { "kind": "record_fact", "name": "casino_clue" } ],
+      "choices": [
+        { "id": "observation_manager", "text": "Поговорить с управляющим о владельце.", "targetNodeId": "pid_55" },
+        { "id": "observation_players", "text": "Посмотреть на игроков.", "targetNodeId": "pid_63" },
+        { "id": "observation_leave", "text": "Покинуть казино.", "targetNodeId": "pid_37" }
+      ]
+    },
+    {
+      "id": "pid_55", "sourcePassageId": "55", "backgroundId": "casino",
+      "text": "Вы: Я хотел бы поговорить с владельцем.\n\nУправляющий: Это невозможно. Хозяин не принимает посетителей. Если у вас деловое предложение — оставьте его мне.\n\nВы: А когда он бывает здесь?\n\nУправляющий: Когда считает нужным.\n\nОтвет звучит вежливо, но разговор явно окончен. Охранник у закрытого коридора уже смотрит в вашу сторону.",
+      "choices": [
+        { "id": "manager_hall", "text": "Вернуться в зал.", "targetNodeId": "pid_53" },
+        { "id": "manager_leave", "text": "Покинуть казино.", "targetNodeId": "pid_37" }
+      ]
+    },
+    {
+      "id": "pid_63", "sourcePassageId": "63", "backgroundId": "casino",
+      "text": "За одним из столов двое горожан спорят о ставках. Третий почти не играет — он наблюдает за входом и время от времени касается пальцами небольшого знака на перчатке. Когда служитель подходит к нему, тот без слов передаёт сложенную записку.\n\nВы не успеваете разобрать ни знак, ни содержание записки. Но становится ясно: казино живёт не только азартом и деньгами.",
+      "onEnter": [ { "kind": "record_fact", "name": "casino_clue" } ],
+      "choices": [
+        { "id": "players_observe", "text": "Осмотреть охрану и персонал.", "targetNodeId": "pid_54" },
+        { "id": "players_leave", "text": "Покинуть казино.", "targetNodeId": "pid_37" }
+      ]
+    },
+    {
+      "id": "pid_42", "sourcePassageId": "42", "backgroundId": "street",
+      "text": "Вы находите укрытие под навесом заброшенной лавки. Камни тянут холодом, а сырой ветер пробирается под одежду. Ночь в Темнолесске обещает быть долгой.",
+      "choices": [ { "id": "street_wait_night", "text": "Дождаться рассвета.", "targetNodeId": "pid_26" } ]
+    },
+    {
+      "id": "pid_26", "sourcePassageId": "26", "backgroundId": "street",
+      "text": "Темнолесск постепенно затихает. За окнами гаснут огни. Вы устраиваетесь на ночлег.",
+      "onEnter": [ { "kind": "record_fact", "name": "first_night_location" } ],
+      "choices": [
+        { "id": "night_room", "text": "Лечь в комнате.", "targetNodeId": "pid_70",
+          "conditions": [ { "kind": "night_location_is", "name": "room" } ] },
+        { "id": "night_stable", "text": "Устроиться в конюшне.", "targetNodeId": "pid_71",
+          "conditions": [ { "kind": "night_location_is", "name": "stable" } ] },
+        { "id": "night_street", "text": "Найти укрытие на улице.", "targetNodeId": "pid_72",
+          "conditions": [ { "kind": "night_location_is", "name": "street" } ] }
+      ]
+    },
+    {
+      "id": "pid_70", "sourcePassageId": "70", "backgroundId": "room_night",
+      "text": "Просторная комната залита тусклым светом свечей. Вы засыпаете в мягкой постели. Среди ночи дверь бесшумно приоткрывается. В проёме появляется высокая фигура.",
+      "choices": [
+        { "id": "room_meet_stranger", "text": "Подняться и встретить незнакомца.", "targetNodeId": "pid_73" },
+        { "id": "room_watch_stranger", "text": "Затаиться и наблюдать.", "targetNodeId": "pid_73" }
+      ]
+    },
+    {
+      "id": "pid_71", "sourcePassageId": "71", "backgroundId": "stable_night",
+      "text": "Вы устраиваетесь на соломе у стойла. Лошадь беспокойно переступает с ноги на ногу. Ворота тихо скрипят. В конюшню входит высокая фигура и останавливается, заметив вас.",
+      "choices": [
+        { "id": "stable_meet_stranger", "text": "Подняться и встретить незнакомца.", "targetNodeId": "pid_73" },
+        { "id": "stable_hide_stranger", "text": "Затаиться в соломе.", "targetNodeId": "pid_73" }
+      ]
+    },
+    {
+      "id": "pid_72", "sourcePassageId": "72", "backgroundId": "street_night",
+      "text": "Под навесом холодно. Дождь стучит по черепице, а переулок почти пуст. Из тумана появляется человек в дорожном плаще. Он направляется прямо к вашему укрытию.",
+      "choices": [
+        { "id": "street_meet_stranger", "text": "Подняться и встретить незнакомца.", "targetNodeId": "pid_73" },
+        { "id": "street_hide_stranger", "text": "Попытаться скрыться.", "targetNodeId": "pid_73" }
+      ]
+    },
+    {
+      "id": "pid_73", "sourcePassageId": "73", "backgroundId": "night",
+      "text": "Вы пытаетесь дождаться рассвета, но сон не приходит. Незнакомец приближается слишком быстро. В свете фонаря вы замечаете неестественную бледность его лица.\n\nВы не знаете, кто этот человек, но чувствуете исходящую от него угрозу.",
+      "choices": [ { "id": "night_begin_combat", "text": "Вступить в ночное столкновение.", "targetNodeId": "pid_83" } ]
+    },
+    {
+      "id": "pid_83", "sourcePassageId": "83", "backgroundId": "night",
+      "kind": "combat_handoff", "encounterId": "night_vampire",
+      "text": "Незнакомец приближается. В свете фонаря вы замечаете клыки. Перед вами вампир.\n\nОн бросается на вас. Начинается отчаянная схватка: вам приходится уклоняться от ударов и искать возможность ранить противника. Вампир быстрее и сильнее человека.",
+      "onEnter": [ { "kind": "record_fact", "name": "night_fight_started" } ]
+    }
+  ]
+}

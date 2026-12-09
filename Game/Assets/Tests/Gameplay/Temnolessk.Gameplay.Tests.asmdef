@@ -1,0 +1,6 @@
+{
+    "name": "Temnolessk.Gameplay.Tests",
+    "rootNamespace": "Temnolessk.Gameplay.Tests",
+    "references": ["Temnolessk.Gameplay"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}
