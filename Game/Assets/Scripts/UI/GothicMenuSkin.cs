@@ -60,11 +60,12 @@ namespace Temnolessk.UI
 
         private void Update()
         {
-            if (ready) return;
+            if (ready) { if(music!=null&&!ScreenFader.IsBusy)music.volume=Mathf.MoveTowards(music.volume,DialoguePreferences.MusicGain(musicVolume),Time.unscaledDeltaTime*3f); return; }
             elapsed += Time.unscaledDeltaTime;
+            if(!DialoguePreferences.Transitions)elapsed=2.5f;
             for (int i = 0; i < intro.Count; i++)
                 if (intro[i] != null) intro[i].alpha = Mathf.SmoothStep(0, 1, Mathf.Clamp01((elapsed - .40f - i * .12f) / .95f));
-            if (music != null) music.volume = musicVolume * Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / 2.5f));
+            if (music != null) music.volume = DialoguePreferences.MusicGain(musicVolume) * Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / 2.5f));
             if (elapsed >= 2.5f && !ScreenFader.IsBusy)
             {
                 if (content != null) { content.interactable = true; content.blocksRaycasts = true; }
