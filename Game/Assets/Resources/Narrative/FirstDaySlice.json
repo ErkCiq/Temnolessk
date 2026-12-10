@@ -54,7 +54,7 @@
       "id": "pid_4", "sourcePassageId": "4", "backgroundId": "tavern", "text": "",
       "choices": [
         { "id": "leave_quest", "text": "Отправиться за ящиком к алхимику.", "targetNodeId": "pid_28",
-          "conditions": [ { "kind": "fact_true", "name": "box_quest_active" } ] },
+          "conditions": [ { "kind": "fact_true", "name": "box_quest_active" }, { "kind": "fact_false", "name": "hunters_combat_resolved" } ] },
         { "id": "leave_sleep", "text": "Пойти спать.", "targetNodeId": "pid_26" },
         { "id": "leave_street", "text": "Уйти на улицу.", "targetNodeId": "pid_37" }
       ]
@@ -225,6 +225,7 @@
     {
       "id": "pid_50", "sourcePassageId": "50", "backgroundId": "alchemist_house",
       "kind": "combat_handoff", "encounterId": "hunters_alchemist",
+      "combatOutcomes": [ { "result": "victory", "targetNodeId": "pid_68" }, { "result": "defeat", "targetNodeId": "pid_69" } ],
       "text": "Высокий отступает на шаг и выхватывает оружие. Двое остальных занимают позиции у выхода.\n\nВысокий: Последний раз предупреждаю. Отойди.\n\nВы понимаете, что разговор окончен."
     },
     {
@@ -323,8 +324,34 @@
     {
       "id": "pid_83", "sourcePassageId": "83", "backgroundId": "night",
       "kind": "combat_handoff", "encounterId": "night_vampire",
+      "combatOutcomes": [ { "result": "victory", "targetNodeId": "pid_85" }, { "result": "defeat", "targetNodeId": "pid_86" } ],
       "text": "Незнакомец приближается. В свете фонаря вы замечаете клыки. Перед вами вампир.\n\nОн бросается на вас. Начинается отчаянная схватка: вам приходится уклоняться от ударов и искать возможность ранить противника. Вампир быстрее и сильнее человека.",
       "onEnter": [ { "kind": "record_fact", "name": "night_fight_started" } ]
+    },
+    {
+      "id": "pid_68", "sourcePassageId": "68", "backgroundId": "alchemist_house",
+      "text": "Последний незнакомец отступает, прижимая руку к боку.\n\nВысокий: Это ещё не конец. Ты даже не понимаешь, кому помешал.\n\nНезнакомцы уходят. Алхимик благодарит вас, но отказывается оставаться в городе: теперь ему тем более опасно. Он оставляет несколько зелий здоровья и уходит до рассвета.",
+      "onEnter": [ { "kind": "resolve_hunters", "name": "victory" } ],
+      "choices": [ { "id": "hunters_victory_leave", "text": "Покинуть дом алхимика.", "targetNodeId": "pid_52" } ]
+    },
+    {
+      "id": "pid_69", "sourcePassageId": "69", "backgroundId": "alchemist_house",
+      "text": "Вы отступаете, прикрываясь дверным косяком. Противник не преследуют вас дальше двора.\n\nВысокий: Не лезь в чужие дела. В следующий раз предупреждать не стану.\n\nКогда вы оглядываетесь, дверь дома уже закрыта. Алхимик уйдёт из города до рассвета. Вы остались без его помощи.",
+      "onEnter": [ { "kind": "resolve_hunters", "name": "defeat" } ],
+      "choices": [ { "id": "hunters_defeat_street", "text": "Вернуться на улицу.", "targetNodeId": "pid_37" } ]
+    },
+    {
+      "id": "pid_52", "sourcePassageId": "52", "backgroundId": "street",
+      "text": "Вы выходите на улицу. За спиной остаётся дом, в котором каждый решил свою судьбу без вашего участия. На востоке уже темнеет.",
+      "choices": [ { "id": "alchemist_exit_street", "text": "Вернуться на улицу.", "targetNodeId": "pid_37" } ]
+    },
+    {
+      "id": "pid_85", "sourcePassageId": "85", "backgroundId": "night",
+      "text": "Вам удаётся ранить вампира и отбросить его. Он скрывается в темноте. Вы едва держитесь на ногах, но пережили схватку."
+    },
+    {
+      "id": "pid_86", "sourcePassageId": "86", "backgroundId": "night",
+      "text": "Вампир оказывается быстрее. Удар сбивает вас с ног, мир расплывается, и последнее, что вы видите, — его бледное лицо над собой."
     }
   ]
 }

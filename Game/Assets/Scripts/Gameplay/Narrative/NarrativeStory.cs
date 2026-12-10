@@ -11,6 +11,12 @@ namespace Temnolessk.Gameplay.Narrative
         CombatHandoff
     }
 
+    public enum CombatOutcome
+    {
+        Victory,
+        Defeat
+    }
+
     public sealed class NarrativeNode
     {
         public string Id { get; private set; }
@@ -23,9 +29,10 @@ namespace Temnolessk.Gameplay.Narrative
 
         internal readonly ReadOnlyCollection<NarrativeChoice> Choices;
         internal readonly NarrativeAction EntryAction;
+        internal readonly Dictionary<string, string> CombatOutcomes;
 
         internal NarrativeNode(NodeDocument data, NarrativeNodeKind kind,
-            NarrativeChoice[] choices, NarrativeAction entryAction)
+            NarrativeChoice[] choices, NarrativeAction entryAction, Dictionary<string, string> combatOutcomes)
         {
             Id = data.id;
             Speaker = data.speaker ?? string.Empty;
@@ -36,6 +43,7 @@ namespace Temnolessk.Gameplay.Narrative
             EncounterId = data.encounterId ?? string.Empty;
             Choices = Array.AsReadOnly(choices);
             EntryAction = entryAction;
+            CombatOutcomes = combatOutcomes;
         }
     }
 
@@ -115,6 +123,17 @@ namespace Temnolessk.Gameplay.Narrative
                 if (kind == NarrativeNodeKind.CombatHandoff && choiceData.Length != 0)
                     throw new ArgumentException("A combat handoff must not contain choices: " + node.id, nameof(json));
 
+                var outcomes = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (CombatOutcomeDocument outcome in node.combatOutcomes ?? Array.Empty<CombatOutcomeDocument>())
+                {
+                    if (kind != NarrativeNodeKind.CombatHandoff || outcome == null ||
+                        string.IsNullOrWhiteSpace(outcome.result) || string.IsNullOrWhiteSpace(outcome.targetNodeId) ||
+                        (outcome.result != "victory" && outcome.result != "defeat") ||
+                        outcomes.ContainsKey(outcome.result))
+                        throw new ArgumentException("Invalid or duplicate combat outcome: " + node.id, nameof(json));
+                    outcomes.Add(outcome.result, outcome.targetNodeId);
+                }
+
                 var choices = new List<NarrativeChoice>();
                 foreach (ChoiceDocument choice in choiceData)
                 {
@@ -132,7 +151,7 @@ namespace Temnolessk.Gameplay.Narrative
                 }
 
                 var built = new NarrativeNode(node, kind, choices.ToArray(),
-                    NarrativeAction.ParseSingle(node.onEnter));
+                    NarrativeAction.ParseSingle(node.onEnter), outcomes);
                 byId.Add(built.Id, built);
                 builtNodes.Add(built);
             }
@@ -145,6 +164,9 @@ namespace Temnolessk.Gameplay.Narrative
 
             foreach (NarrativeNode node in builtNodes)
             {
+                foreach (var outcome in node.CombatOutcomes)
+                    if (!byId.ContainsKey(outcome.Value))
+                        throw new ArgumentException("Combat outcome targets a missing node: " + node.Id, nameof(json));
                 foreach (NarrativeChoice choice in node.Choices)
                 {
                     NarrativeNode target;
@@ -189,6 +211,14 @@ namespace Temnolessk.Gameplay.Narrative
         public string encounterId;
         public ActionDocument[] onEnter;
         public ChoiceDocument[] choices;
+        public CombatOutcomeDocument[] combatOutcomes;
+    }
+
+    [Serializable]
+    internal sealed class CombatOutcomeDocument
+    {
+        public string result;
+        public string targetNodeId;
     }
 
     [Serializable]

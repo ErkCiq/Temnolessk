@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace Temnolessk.Gameplay.Tests
 {
@@ -224,6 +225,88 @@ namespace Temnolessk.Gameplay.Tests
             state.ResetNewGame();
 
             Assert.That(snapshots, Is.EqualTo(new[] { (10, 0, false, false, false, false) }));
+        }
+
+        [Test]
+        public void JsonSnapshotRoundTripsCompleteStateAndNotifiesOnce()
+        {
+            var source = new GameState();
+            Assert.That(source.TrySpendGold(2), Is.True);
+            Assert.That(source.TryRecordFirstVisit(FirstDayLocation.Church), Is.True);
+            Assert.That(source.TryRecordFirstVisit(FirstDayLocation.Casino), Is.True);
+            source.RecordRumConsumed();
+            source.RecordCasinoClue();
+            source.RecordCryptFound();
+            source.RecordDeaconLetterRead();
+            source.RecordIsoldaMet();
+            source.RecordInvitationAccepted();
+            source.RecordBoxQuestAccepted();
+            Assert.That(source.TryBookFirstNightLodging(FirstNightLodging.Stable), Is.True);
+            source.RecordFirstNightLocation();
+            source.RecordNightFightStarted();
+            source.TryRecordHuntersCombatResult(true);
+
+            GameStateSnapshot snapshot = source.ExportState();
+            string json = JsonUtility.ToJson(snapshot);
+            GameStateSnapshot decoded = JsonUtility.FromJson<GameStateSnapshot>(json);
+            var restored = new GameState();
+            int notifications = 0;
+            restored.StateChanged += () =>
+            {
+                notifications++;
+                Assert.That(JsonUtility.ToJson(restored.ExportState()), Is.EqualTo(json));
+            };
+            Assert.That(restored.TryRestoreState(decoded), Is.True);
+            Assert.That(notifications, Is.EqualTo(1));
+            snapshot.Gold = 999;
+            decoded.Gold = 123;
+            Assert.That(source.Gold, Is.EqualTo(5));
+            Assert.That(restored.Gold, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void InvalidSnapshotNeverChangesStateOrNotifies()
+        {
+            var state = new GameState();
+            state.TrySpendGold(2);
+            string original = JsonUtility.ToJson(state.ExportState());
+            int notifications = 0;
+            state.StateChanged += () => notifications++;
+            var invalid = new List<GameStateSnapshot>();
+            invalid.Add(null);
+            GameStateSnapshot badVersion = state.ExportState(); badVersion.Version = 2; invalid.Add(badVersion);
+            GameStateSnapshot negativeGold = state.ExportState(); negativeGold.Gold = -1; invalid.Add(negativeGold);
+            GameStateSnapshot wrongVisits = state.ExportState(); wrongVisits.VisitedChurch = true; invalid.Add(wrongVisits);
+            GameStateSnapshot badLodging = state.ExportState(); badLodging.Lodging = (FirstNightLodging)999; invalid.Add(badLodging);
+            GameStateSnapshot badNight = state.ExportState(); badNight.NightLocation = FirstNightLocation.Room; invalid.Add(badNight);
+            GameStateSnapshot badFight = state.ExportState(); badFight.NightFightStarted = true; invalid.Add(badFight);
+            GameStateSnapshot badHunters = state.ExportState(); badHunters.HuntersDefeated = true; invalid.Add(badHunters);
+
+            foreach (GameStateSnapshot snapshot in invalid)
+            {
+                Assert.That(state.TryRestoreState(snapshot), Is.False);
+                Assert.That(JsonUtility.ToJson(state.ExportState()), Is.EqualTo(original));
+            }
+            Assert.That(notifications, Is.Zero);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void HuntersOutcomeSetsFactsOnceAndResetClearsThem(bool victory)
+        {
+            var state = new GameState();
+            int notifications = 0;
+            state.StateChanged += () => notifications++;
+            Assert.That(state.TryRecordHuntersCombatResult(victory), Is.True);
+            Assert.That(state.HuntersCombatResolved, Is.True);
+            Assert.That(state.HuntersDefeated, Is.EqualTo(victory));
+            Assert.That(state.AlchemistHelped, Is.EqualTo(victory));
+            Assert.That(state.AlchemistExiled, Is.True);
+            Assert.That(state.TryRecordHuntersCombatResult(!victory), Is.False);
+            Assert.That(notifications, Is.EqualTo(1));
+            state.ResetNewGame();
+            Assert.That(state.HuntersCombatResolved || state.HuntersDefeated || state.AlchemistHelped || state.AlchemistExiled, Is.False);
+            Assert.That(notifications, Is.EqualTo(2));
         }
     }
 }

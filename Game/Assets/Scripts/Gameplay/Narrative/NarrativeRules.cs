@@ -98,6 +98,10 @@ namespace Temnolessk.Gameplay.Narrative
                 case "book_lodging":
                     NarrativeRules.ParseLodging(data.name);
                     break;
+                case "resolve_hunters":
+                    if (data.name != "victory" && data.name != "defeat")
+                        throw new ArgumentException("Unsupported hunters outcome: " + data.name);
+                    break;
                 default:
                     throw new ArgumentException("Unsupported narrative action: " + data.kind);
             }
@@ -113,6 +117,7 @@ namespace Temnolessk.Gameplay.Narrative
                 case "record_visit": return NarrativeRules.CanRecordVisit(state, name);
                 case "record_fact": return true; // Re-entering a recorded fact is harmless.
                 case "book_lodging": return state.CanBookFirstNightLodging(NarrativeRules.ParseLodging(name));
+                case "resolve_hunters": return !state.HuntersCombatResolved;
                 default: throw new InvalidOperationException("Unknown validated action.");
             }
         }
@@ -129,6 +134,7 @@ namespace Temnolessk.Gameplay.Narrative
                     if (!NarrativeRules.HasFact(state, name)) NarrativeRules.RecordFact(state, name);
                     return true;
                 case "book_lodging": return state.TryBookFirstNightLodging(NarrativeRules.ParseLodging(name));
+                case "resolve_hunters": return state.TryRecordHuntersCombatResult(name == "victory");
                 default: throw new InvalidOperationException("Unknown validated action.");
             }
         }
@@ -197,6 +203,7 @@ namespace Temnolessk.Gameplay.Narrative
                 case "box_quest_active":
                 case "first_night_location":
                 case "night_fight_started": return;
+                case "hunters_combat_resolved": return;
                 default: throw new ArgumentException("Unsupported story fact: " + name);
             }
         }
@@ -214,6 +221,7 @@ namespace Temnolessk.Gameplay.Narrative
                 case "box_quest_active": return state.BoxQuestActive;
                 case "first_night_location": return state.NightLocation != FirstNightLocation.Unknown;
                 case "night_fight_started": return state.NightFightStarted && state.NightWounded;
+                case "hunters_combat_resolved": return state.HuntersCombatResolved;
                 default: throw new InvalidOperationException("Unknown validated story fact.");
             }
         }
