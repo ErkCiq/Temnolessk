@@ -34,6 +34,11 @@ namespace Temnolessk.Gameplay.Narrative
                 case "fact_false":
                     NarrativeRules.ValidateFact(data.name);
                     break;
+                case "first_day_evening":
+                    break;
+                case "night_location_is":
+                    NarrativeRules.ParseNightLocation(data.name);
+                    break;
                 default:
                     throw new ArgumentException("Unsupported narrative condition: " + data.kind);
             }
@@ -51,6 +56,8 @@ namespace Temnolessk.Gameplay.Narrative
                 case "can_record_visit": return NarrativeRules.CanRecordVisit(state, name);
                 case "fact_true": return NarrativeRules.HasFact(state, name);
                 case "fact_false": return !NarrativeRules.HasFact(state, name);
+                case "first_day_evening": return state.IsFirstDayEvening;
+                case "night_location_is": return state.NightLocation == NarrativeRules.ParseNightLocation(name);
                 default: throw new InvalidOperationException("Unknown validated condition.");
             }
         }
@@ -88,6 +95,9 @@ namespace Temnolessk.Gameplay.Narrative
                 case "record_fact":
                     NarrativeRules.ValidateFact(data.name);
                     break;
+                case "book_lodging":
+                    NarrativeRules.ParseLodging(data.name);
+                    break;
                 default:
                     throw new ArgumentException("Unsupported narrative action: " + data.kind);
             }
@@ -102,6 +112,7 @@ namespace Temnolessk.Gameplay.Narrative
                 case "add_gold": return value <= int.MaxValue - state.Gold;
                 case "record_visit": return NarrativeRules.CanRecordVisit(state, name);
                 case "record_fact": return true; // Re-entering a recorded fact is harmless.
+                case "book_lodging": return state.CanBookFirstNightLodging(NarrativeRules.ParseLodging(name));
                 default: throw new InvalidOperationException("Unknown validated action.");
             }
         }
@@ -117,6 +128,7 @@ namespace Temnolessk.Gameplay.Narrative
                 case "record_fact":
                     if (!NarrativeRules.HasFact(state, name)) NarrativeRules.RecordFact(state, name);
                     return true;
+                case "book_lodging": return state.TryBookFirstNightLodging(NarrativeRules.ParseLodging(name));
                 default: throw new InvalidOperationException("Unknown validated action.");
             }
         }
@@ -124,6 +136,27 @@ namespace Temnolessk.Gameplay.Narrative
 
     internal static class NarrativeRules
     {
+        internal static FirstNightLodging ParseLodging(string name)
+        {
+            switch (name)
+            {
+                case "room": return FirstNightLodging.Room;
+                case "stable": return FirstNightLodging.Stable;
+                default: throw new ArgumentException("Unsupported lodging: " + name);
+            }
+        }
+
+        internal static FirstNightLocation ParseNightLocation(string name)
+        {
+            switch (name)
+            {
+                case "street": return FirstNightLocation.Street;
+                case "room": return FirstNightLocation.Room;
+                case "stable": return FirstNightLocation.Stable;
+                default: throw new ArgumentException("Unsupported night location: " + name);
+            }
+        }
+
         internal static FirstDayLocation ParseLocation(string name)
         {
             switch (name)
@@ -160,7 +193,10 @@ namespace Temnolessk.Gameplay.Narrative
                 case "crypt_found":
                 case "deacon_letter_read":
                 case "isolda_met":
-                case "isolda_invitation": return;
+                case "isolda_invitation":
+                case "box_quest_active":
+                case "first_night_location":
+                case "night_fight_started": return;
                 default: throw new ArgumentException("Unsupported story fact: " + name);
             }
         }
@@ -175,6 +211,9 @@ namespace Temnolessk.Gameplay.Narrative
                 case "deacon_letter_read": return state.MayorClue && state.LetterFound;
                 case "isolda_met": return state.IsoldaMet;
                 case "isolda_invitation": return state.IsoldaInvitation;
+                case "box_quest_active": return state.BoxQuestActive;
+                case "first_night_location": return state.NightLocation != FirstNightLocation.Unknown;
+                case "night_fight_started": return state.NightFightStarted && state.NightWounded;
                 default: throw new InvalidOperationException("Unknown validated story fact.");
             }
         }
@@ -189,6 +228,9 @@ namespace Temnolessk.Gameplay.Narrative
                 case "deacon_letter_read": state.RecordDeaconLetterRead(); return;
                 case "isolda_met": state.RecordIsoldaMet(); return;
                 case "isolda_invitation": state.RecordInvitationAccepted(); return;
+                case "box_quest_active": state.RecordBoxQuestAccepted(); return;
+                case "first_night_location": state.RecordFirstNightLocation(); return;
+                case "night_fight_started": state.RecordNightFightStarted(); return;
                 default: throw new InvalidOperationException("Unknown validated story fact.");
             }
         }

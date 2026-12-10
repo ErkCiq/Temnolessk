@@ -227,6 +227,132 @@ namespace Temnolessk.Gameplay.Tests
             }
         }
 
+        [Test]
+        public void AcceptedBoxQuestLeadsToHuntersHandoffWithoutInventingAnOutcome()
+        {
+            controller.StartNewGame();
+            Choose("start_continue", "street_tavern", "tavern_continue", "talk_leave");
+            Assert.That(HasChoice("leave_quest"), Is.False);
+            Choose("leave_street", "street_tavern", "tavern_continue", "talk_room", "room_ask_offer");
+            Assert.That(state.BoxQuestActive, Is.False);
+            Choose("quest_accept");
+            Assert.That(state.BoxQuestActive, Is.True);
+            Assert.That(state.RecordBoxQuestAccepted(), Is.False);
+            Choose("quest_exit", "leave_quest", "quest_arrive", "hunters_inspect", "hunters_inspected_back", "hunters_approach");
+            Assert.That(HasChoice("hunters_agree_leave"), Is.True);
+            NarrativeNode observed = null;
+            controller.NodeChanged += node => observed = node;
+            Choose("hunters_attack");
+            Assert.That(observed, Is.SameAs(controller.CurrentNode));
+            Assert.That(observed.Kind, Is.EqualTo(NarrativeNodeKind.CombatHandoff));
+            Assert.That(observed.EncounterId, Is.EqualTo("hunters_alchemist"));
+            Assert.That(observed.SourcePassageId, Is.EqualTo("50"));
+            Assert.That(controller.GetAvailableChoices(), Is.Empty);
+            Assert.That(controller.TryChoose("win"), Is.False);
+        }
+
+        [Test]
+        public void TwoVisitsOpenStreetNightAndReachVampireHandoff()
+        {
+            controller.StartNewGame();
+            Choose("start_continue");
+            Assert.That(HasChoice("street_sleep"), Is.False);
+            Choose("street_church", "church_outside_street", "street_casino", "casino_enter", "casino_observe");
+            Assert.That(state.VisitedChurch && state.VisitedCasino && state.CasinoClue, Is.True);
+            Assert.That(state.LocationsVisited, Is.EqualTo(2));
+            Choose("observation_leave");
+            Assert.That(HasChoice("street_sleep"), Is.True);
+            Choose("street_sleep", "street_wait_night");
+            Assert.That(state.NightLocation, Is.EqualTo(FirstNightLocation.Street));
+            Choose("night_street", "street_meet_stranger");
+            Assert.That(state.NightFightStarted, Is.False);
+            Assert.That(state.NightWounded, Is.False);
+            int changes = 0;
+            state.StateChanged += () =>
+            {
+                changes++;
+                Assert.That(controller.CurrentNode.Id, Is.EqualTo("pid_83"));
+                Assert.That(state.NightFightStarted && state.NightWounded, Is.True);
+            };
+            Choose("night_begin_combat");
+            Assert.That(controller.CurrentNode.Kind, Is.EqualTo(NarrativeNodeKind.CombatHandoff));
+            Assert.That(controller.CurrentNode.EncounterId, Is.EqualTo("night_vampire"));
+            Assert.That(controller.CurrentNode.SourcePassageId, Is.EqualTo("83"));
+            Assert.That(controller.GetAvailableChoices(), Is.Empty);
+            Assert.That(controller.TryChoose("night_begin_combat"), Is.False);
+            Assert.That(changes, Is.EqualTo(1));
+        }
+
+        [TestCase(true, 8, FirstNightLodging.Room, FirstNightLocation.Room)]
+        [TestCase(false, 3, FirstNightLodging.Stable, FirstNightLocation.Stable)]
+        public void LodgingCostsTheCorrectAmountAndLeadsToNightCombat(
+            bool room, int cost, FirstNightLodging lodging, FirstNightLocation location)
+        {
+            controller.StartNewGame();
+            Choose("start_continue", "street_tavern", "tavern_continue", "talk_room");
+            int changes = 0;
+            state.StateChanged += () =>
+            {
+                if (state.Lodging == lodging && state.NightLocation == FirstNightLocation.Unknown)
+                {
+                    changes++;
+                    Assert.That(state.Gold, Is.EqualTo(10 - cost));
+                }
+            };
+            if (room) Choose("room_buy");
+            else Choose("room_ask_offer", "offer_stable");
+            Assert.That(state.Gold, Is.EqualTo(10 - cost));
+            Assert.That(state.Lodging, Is.EqualTo(lodging));
+            Assert.That(changes, Is.EqualTo(1));
+            Assert.That(state.TryBookFirstNightLodging(FirstNightLodging.Room), Is.False);
+            Assert.That(state.TryBookFirstNightLodging(FirstNightLodging.Stable), Is.False);
+            if (room) Choose("room_booked_sleep", "night_room", "room_watch_stranger");
+            else Choose("stable_booked_sleep", "night_stable", "stable_hide_stranger");
+            Assert.That(state.NightLocation, Is.EqualTo(location));
+            Choose("night_begin_combat");
+            Assert.That(controller.CurrentNode.EncounterId, Is.EqualTo("night_vampire"));
+            Assert.That(state.Gold, Is.EqualTo(10 - cost));
+            Assert.That(changes, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void UnaffordableOrInvalidLodgingLeavesBalanceAndStateUnchanged()
+        {
+            controller.StartNewGame();
+            Choose("start_continue", "street_tavern", "tavern_continue", "talk_room");
+            Assert.That(state.TrySpendGold(8), Is.True);
+            Assert.That(HasChoice("room_buy"), Is.False);
+            Assert.That(controller.TryChoose("room_buy"), Is.False);
+            Choose("room_ask_offer");
+            Assert.That(HasChoice("offer_stable"), Is.False);
+            int changes = 0;
+            state.StateChanged += () => changes++;
+            Assert.That(controller.TryChoose("offer_stable"), Is.False);
+            Assert.That(state.TryBookFirstNightLodging(FirstNightLodging.None), Is.False);
+            Assert.That(state.TryBookFirstNightLodging((FirstNightLodging)999), Is.False);
+            Assert.That(state.Gold, Is.EqualTo(2));
+            Assert.That(state.Lodging, Is.EqualTo(FirstNightLodging.None));
+            Assert.That(state.NightLocation, Is.EqualTo(FirstNightLocation.Unknown));
+            Assert.That(changes, Is.Zero);
+        }
+
+        [Test]
+        public void NewGameClearsQuestLodgingAndNightFlags()
+        {
+            controller.StartNewGame();
+            Choose("start_continue", "street_tavern", "tavern_continue", "talk_room", "room_ask_offer", "quest_accept");
+            Assert.That(state.TryBookFirstNightLodging(FirstNightLodging.Room), Is.True);
+            Assert.That(state.RecordFirstNightLocation(), Is.True);
+            Assert.That(state.RecordNightFightStarted(), Is.True);
+            controller.StartNewGame();
+            Assert.That(state.BoxQuestActive, Is.False);
+            Assert.That(state.Lodging, Is.EqualTo(FirstNightLodging.None));
+            Assert.That(state.NightLocation, Is.EqualTo(FirstNightLocation.Unknown));
+            Assert.That(state.NightFightStarted, Is.False);
+            Assert.That(state.NightWounded, Is.False);
+            Assert.That(state.Gold, Is.EqualTo(10));
+        }
+
         private void GoToDrinks()
         {
             controller.StartNewGame();

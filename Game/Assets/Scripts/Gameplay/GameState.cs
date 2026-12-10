@@ -9,6 +9,21 @@ namespace Temnolessk.Gameplay
         MayorHouse
     }
 
+    public enum FirstNightLodging
+    {
+        None,
+        Room,
+        Stable
+    }
+
+    public enum FirstNightLocation
+    {
+        Unknown,
+        Street,
+        Room,
+        Stable
+    }
+
     /// <summary>State for one new game; it is kept in memory, not saved to disk.</summary>
     public sealed class GameState
     {
@@ -27,6 +42,11 @@ namespace Temnolessk.Gameplay
         public bool LetterFound { get; private set; }
         public bool IsoldaMet { get; private set; }
         public bool IsoldaInvitation { get; private set; }
+        public bool BoxQuestActive { get; private set; }
+        public FirstNightLodging Lodging { get; private set; }
+        public FirstNightLocation NightLocation { get; private set; }
+        public bool NightFightStarted { get; private set; }
+        public bool NightWounded { get; private set; }
 
         public event Action StateChanged;
 
@@ -81,6 +101,11 @@ namespace Temnolessk.Gameplay
             LetterFound = false;
             IsoldaMet = false;
             IsoldaInvitation = false;
+            BoxQuestActive = false;
+            Lodging = FirstNightLodging.None;
+            NightLocation = FirstNightLocation.Unknown;
+            NightFightStarted = false;
+            NightWounded = false;
             NotifyStateChanged();
         }
 
@@ -104,6 +129,41 @@ namespace Temnolessk.Gameplay
 
             Gold += amount;
             NotifyStateChanged();
+        }
+
+        /// <summary>Books the source story's room or stable and spends its price atomically.</summary>
+        public bool TryBookFirstNightLodging(FirstNightLodging lodging)
+        {
+            int price;
+            if (!TryGetLodgingPrice(lodging, out price) || !CanBookFirstNightLodging(lodging))
+                return false;
+
+            BeginNarrativeChange();
+            try
+            {
+                if (!TrySpendGold(price)) return false;
+                Lodging = lodging;
+                NotifyStateChanged();
+                return true;
+            }
+            finally { EndNarrativeChange(); }
+        }
+
+        internal bool CanBookFirstNightLodging(FirstNightLodging lodging)
+        {
+            int price;
+            return Lodging == FirstNightLodging.None && NightLocation == FirstNightLocation.Unknown &&
+                TryGetLodgingPrice(lodging, out price) && Gold >= price;
+        }
+
+        private static bool TryGetLodgingPrice(FirstNightLodging lodging, out int price)
+        {
+            switch (lodging)
+            {
+                case FirstNightLodging.Room: price = 8; return true;
+                case FirstNightLodging.Stable: price = 3; return true;
+                default: price = 0; return false;
+            }
         }
 
         /// <summary>
@@ -183,6 +243,37 @@ namespace Temnolessk.Gameplay
         {
             if (IsoldaInvitation) return false;
             IsoldaInvitation = true;
+            NotifyStateChanged();
+            return true;
+        }
+
+        public bool RecordBoxQuestAccepted()
+        {
+            if (BoxQuestActive) return false;
+            BoxQuestActive = true;
+            NotifyStateChanged();
+            return true;
+        }
+
+        public bool RecordFirstNightLocation()
+        {
+            if (NightLocation != FirstNightLocation.Unknown) return false;
+            switch (Lodging)
+            {
+                case FirstNightLodging.Room: NightLocation = FirstNightLocation.Room; break;
+                case FirstNightLodging.Stable: NightLocation = FirstNightLocation.Stable; break;
+                default: NightLocation = FirstNightLocation.Street; break;
+            }
+            NotifyStateChanged();
+            return true;
+        }
+
+        /// <summary>Records the two flags set on entry to passage 83 of story_fixed4.</summary>
+        public bool RecordNightFightStarted()
+        {
+            if (NightFightStarted && NightWounded) return false;
+            NightFightStarted = true;
+            NightWounded = true;
             NotifyStateChanged();
             return true;
         }
