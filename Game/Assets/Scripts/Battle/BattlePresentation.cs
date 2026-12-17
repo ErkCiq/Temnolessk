@@ -42,6 +42,10 @@ namespace Temnolessk.Battle
             Text(logPanel,"Журнал боя",.08f,.81f,.92f,.96f,heading,34,Gold,TextAlignmentOptions.Center);
             var viewport=Rect(logPanel,"Log viewport",.07f,.07f,.93f,.80f);viewport.gameObject.AddComponent<RectMask2D>();var hit=viewport.gameObject.AddComponent<Image>();hit.color=Color.clear;hit.raycastTarget=true;
             log.rectTransform.SetParent(viewport,false);logContent=log.rectTransform;logContent.anchorMin=new Vector2(0,1);logContent.anchorMax=new Vector2(1,1);logContent.pivot=new Vector2(.5f,1);logContent.anchoredPosition=Vector2.zero;
+            logContent.localScale = Vector3.one;
+            logContent.sizeDelta = Vector2.zero;
+            log.enableAutoSizing = false;
+            log.textWrappingMode = TextWrappingModes.Normal;
             Label(log,body,27,Paper);log.alignment=TextAlignmentOptions.TopLeft;log.margin=new Vector4(4,4,4,4);log.overflowMode=TextOverflowModes.Overflow;
             logScroll=viewport.gameObject.AddComponent<ScrollRect>();logScroll.viewport=viewport;logScroll.content=logContent;logScroll.horizontal=false;logScroll.movementType=ScrollRect.MovementType.Clamped;
             rollPanel=Panel(canvas,"Dice result",.36f,.51f,.64f,.69f,"panel",new Color(.10f,.05f,.04f,.95f));var rollGroup=rollPanel.gameObject.AddComponent<CanvasGroup>();rollGroup.blocksRaycasts=false;rollGroup.interactable=false;
@@ -88,8 +92,51 @@ namespace Temnolessk.Battle
         }
         public void SetHealth(int p,int pm,int e,int em){bool resetEnemy=!healthInitialized||enemy.maxValue!=em||e>enemy.value;player.maxValue=pm;enemy.maxValue=em;targetPlayer=p;targetEnemy=e;if(!healthInitialized||!DialoguePreferences.Transitions){player.value=p;enemy.value=e;}else if(resetEnemy)enemy.value=e;healthInitialized=true;}
         public void Pulse(bool playerHit){if(DialoguePreferences.Transitions){flashAlpha=playerHit?.24f:.12f;flash.color=new Color(.65f,.04f,.07f,flashAlpha);}}
-        public void Tick(){if(healthInitialized){float speed=DialoguePreferences.Transitions?45:100000;player.value=Mathf.MoveTowards(player.value,targetPlayer,Time.unscaledDeltaTime*speed);enemy.value=Mathf.MoveTowards(enemy.value,targetEnemy,Time.unscaledDeltaTime*speed);}if(flashAlpha>0){flashAlpha=Mathf.MoveTowards(flashAlpha,0,Time.unscaledDeltaTime*1.1f);flash.color=new Color(.65f,.04f,.07f,flashAlpha);}}
-        public void RefreshLog(){Canvas.ForceUpdateCanvases();logContent.sizeDelta=new Vector2(0,Mathf.Max(logScroll.viewport.rect.height,log.GetPreferredValues(log.text,logScroll.viewport.rect.width,0).y+12));Canvas.ForceUpdateCanvases();logScroll.verticalNormalizedPosition=0;}
+        public void Tick(){
+            if (!measured || logScroll.viewport.rect.size != measuredViewport)
+                RefreshLog(log.text, 0);
+            if(healthInitialized){float speed=DialoguePreferences.Transitions?45:100000;player.value=Mathf.MoveTowards(player.value,targetPlayer,Time.unscaledDeltaTime*speed);enemy.value=Mathf.MoveTowards(enemy.value,targetEnemy,Time.unscaledDeltaTime*speed);}if(flashAlpha>0){flashAlpha=Mathf.MoveTowards(flashAlpha,0,Time.unscaledDeltaTime*1.1f);flash.color=new Color(.65f,.04f,.07f,flashAlpha);}}
+        Vector2 measuredViewport;
+        bool measured;
+
+        public void RefreshLog(string text, int removedCharacters)
+        {
+            var viewport = logScroll.viewport;
+            var size = viewport.rect.size;
+            float oldRange = measured ? Mathf.Max(0, logContent.rect.height - measuredViewport.y) : 0;
+            float offset = logContent.anchoredPosition.y;
+            float trimmed = 0;
+            if (measured && removedCharacters > 0)
+            {
+                // Use rendered baselines so a wrapped first entry counts as several rows.
+                var info = log.textInfo;
+                for (int i = 0; i < info.characterCount; i++)
+                {
+                    if (info.characterInfo[i].index < removedCharacters) continue;
+                    trimmed = info.lineInfo[0].baseline -
+                        info.lineInfo[info.characterInfo[i].lineNumber].baseline;
+                    break;
+                }
+            }
+
+            log.text = text;
+            if (size.x <= 0 || size.y <= 0) { measured = false; return; }
+            logContent.sizeDelta = new Vector2(0, size.y);
+            logContent.ForceUpdateRectTransforms();
+            log.ForceMeshUpdate();
+            // The final line's descender includes actual TMP wrapping and font fallback.
+            float height = Mathf.Max(size.y, Mathf.Ceil(log.preferredHeight + 8f));
+            var mesh = log.textInfo;
+            if (mesh.characterCount > 0 && mesh.lineCount > 0)
+                height = Mathf.Max(height, Mathf.Ceil(logContent.rect.yMax -
+                    mesh.lineInfo[mesh.lineCount - 1].descender + log.margin.w + 4f));
+            logContent.sizeDelta = new Vector2(0, height);
+            float next = LogPosition.AfterAppend(oldRange, offset, height - size.y, trimmed);
+            logScroll.StopMovement();
+            logContent.anchoredPosition = new Vector2(0, next);
+            measuredViewport = size;
+            measured = true;
+        }
         public void ShowRoll(bool show){rollPanel.gameObject.SetActive(show);number.gameObject.SetActive(true);}
         public void RollNumber(int value,bool final){number.text=value.ToString();number.color=final?Paper:Gold;}
         public void ShowOutcome(BattleOutcome outcome){ShowRoll(true);number.gameObject.SetActive(false);dice.text=outcome==BattleOutcome.Win?"<color=#BDD5A4>Победа</color>\nБой завершён":"<color=#F2A6A6>Поражение</color>\nБой завершён";}

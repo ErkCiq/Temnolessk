@@ -136,9 +136,15 @@ namespace Temnolessk.Battle
         void AddLog(string line)
         {
             logLines.Add(line);
-            if (logLines.Count > 40) logLines.RemoveAt(0);
-            logText.text = string.Join("\n", logLines);
-            if(presentation!=null)presentation.RefreshLog();
+            int removed = 0;
+            if (logLines.Count > 40)
+            {
+                removed = logLines[0].Length + 1;
+                logLines.RemoveAt(0);
+            }
+            var text = string.Join("\n", logLines);
+            if (presentation != null) presentation.RefreshLog(text, removed);
+            else logText.text = text;
         }
 
         void HandleEndTurnButton()

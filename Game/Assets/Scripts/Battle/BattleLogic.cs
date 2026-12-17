@@ -211,7 +211,7 @@ namespace Temnolessk.Battle
             int hpBefore = Player.Hp;
             Player.Heal(card.value);
             int healed = Player.Hp - hpBefore;
-            Log(card.title + ": +" + healed + " здоровья.");
+            if (healed > 0) Log(card.title + ": +" + healed + " здоровья.");
         }
 
         public void EndTurn()
@@ -225,7 +225,8 @@ namespace Temnolessk.Battle
                 Enemy.Heal(it.effectValue);
                 int healed = Enemy.Hp - hpBefore;
                 enemyEmpower = it.effectValue;
-                Log(Enemy.Name + " восстанавливает " + healed + " здоровья. Следующий удар будет сильнее.");
+                if (healed > 0) Log(Enemy.Name + " восстанавливает " + healed + " здоровья. Следующий удар будет сильнее.");
+                else if (enemyEmpower > 0) Log(Enemy.Name + " готовится к усиленному удару.");
             }
             else
             {
@@ -249,7 +250,7 @@ namespace Temnolessk.Battle
                     int hpBefore = Enemy.Hp;
                     Enemy.Heal(dmg);
                     int healed = Enemy.Hp - hpBefore;
-                    Log(Enemy.Name + " пьёт кровь и восстанавливает " + healed + " здоровья.");
+                    if (healed > 0) Log(Enemy.Name + " пьёт кровь и восстанавливает " + healed + " здоровья.");
                 }
             }
 

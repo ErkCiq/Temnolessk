@@ -129,6 +129,16 @@ namespace Temnolessk.Gameplay.Tests
                     yield return null;
                 }
                 var finished = Capture();
+                var next = (Component)view.GetType().GetField("nextButton", PrivateInstance).GetValue(view);
+                Assert.That(next.gameObject.activeSelf, Is.EqualTo(i < 4));
+                if (i == 4)
+                {
+                    yield return SceneManager.UnloadSceneAsync(scene);
+                    yield return LoadAt(finished);
+                    CollectionAssert.AreEqual(finished.history, Capture().history);
+                    next = (Component)view.GetType().GetField("nextButton", PrivateInstance).GetValue(view);
+                    Assert.IsFalse(next.gameObject.activeSelf);
+                }
                 Assert.That(finished.history.Length, Is.EqualTo(i + 1));
                 Assert.That(finished.narrative.State.Gold, Is.EqualTo(10));
                 Assert.That(finished.narrative.State.LocationsVisited, Is.EqualTo(1));
@@ -143,12 +153,52 @@ namespace Temnolessk.Gameplay.Tests
             Assert.That(view.transform.Find("Stage 4 HUD/Nameplate").gameObject.activeSelf, Is.False);
         }
 
+        [UnityTest]
+        public IEnumerator ChronicleFollowsOnlyAtBottom()
+        {
+            if (SceneManager.GetSceneByName("Battle").isLoaded)
+                Assert.Ignore("Use an isolated Play Mode scene.");
+            yield return SceneManager.LoadSceneAsync("Battle", LoadSceneMode.Additive);
+            scene = SceneManager.GetSceneByName("Battle");
+            yield return null;
+            var type = Type.GetType("Temnolessk.Battle.BattleController, Assembly-CSharp", true);
+            var battle = scene.GetRootGameObjects().SelectMany(go => go.GetComponentsInChildren(type, false)).Single();
+            var add = type.GetMethod("AddLog", PrivateInstance);
+            var label = (Component)type.GetField("logText", PrivateInstance).GetValue(battle);
+            var content = (RectTransform)label.transform;
+            var viewport = (RectTransform)content.parent;
+            void Append(int i) => add.Invoke(battle, new object[] { i + ". Длинная запись для проверки переноса строки в журнале боя." });
+            for (int i = 0; i < 15; i++) Append(i);
+            yield return null;
+            float Bottom() => content.rect.height - viewport.rect.height;
+            Assert.That(Bottom(), Is.GreaterThan(100f));
+            Assert.That(content.anchoredPosition.y, Is.EqualTo(Bottom()).Within(2f));
+            content.anchoredPosition = new Vector2(0, 40);
+            yield return null;
+            Append(16);
+            yield return null;
+            Assert.That(content.anchoredPosition.y, Is.EqualTo(40).Within(2f));
+            content.anchoredPosition = new Vector2(0, Bottom());
+            for (int i = 17; i < 50; i++) Append(i);
+            yield return null;
+            Assert.That(content.anchoredPosition.y, Is.EqualTo(Bottom()).Within(2f));
+            var bounds = (Bounds)label.GetType().GetProperty("textBounds").GetValue(label);
+            var last = viewport.InverseTransformPoint(content.TransformPoint(bounds.min));
+            Assert.That(last.y, Is.GreaterThanOrEqualTo(viewport.rect.yMin - 1f));
+            Assert.That(last.y, Is.LessThan(viewport.rect.yMax));
+        }
+
         [UnityTearDown]
         public IEnumerator TearDown()
         {
-            if (!ownsSession) yield break;
+            if (!ownsSession)
+            {
+                if (scene.IsValid() && scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
+                yield break;
+            }
             Pending.SetValue(null, null);
             if (scene.IsValid() && scene.isLoaded) yield return SceneManager.UnloadSceneAsync(scene);
+            ownsSession = false;
             UI("DialogueHistory").GetMethod("Clear").Invoke(null, null);
             var session = Resources.FindObjectsOfTypeAll<GameSession>().FirstOrDefault(s => s.gameObject.scene.IsValid());
             if (session) UnityEngine.Object.Destroy(session.gameObject);

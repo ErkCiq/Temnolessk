@@ -18,7 +18,12 @@ namespace Temnolessk.UI
         private NarrativePresenter presenter;
         public NarrativePresenter Presenter => presenter;
         public bool TextComplete => typing==null && logged;
-        public void SetNext(bool enabled,string text){nextButton.interactable=enabled;nextLabel.text=text;}
+        public void SetNext(bool enabled, string text)
+        {
+            nextLabel.text = text;
+            nextButton.interactable = enabled;
+            nextButton.gameObject.SetActive(enabled);
+        }
         private DialogueCursor cursor;
         private int inputFrame = -1;
 
@@ -134,13 +139,10 @@ namespace Temnolessk.UI
         private void Finish()
         {
             bodyLabel.maxVisibleCharacters = int.MaxValue;
-            bool append = cursor != null ? cursor.Finish() : !logged;
+            var location = extras ? extras.Location : gameObject.scene.name;
+            if (cursor != null) DialogueHistory.RecordCompletion(cursor, location);
+            else if (!logged) DialogueHistory.Add(location, speakerLabel.text, bodyLabel.text);
             logged = true;
-            if (append)
-            {
-                string speaker = cursor?.Current.SpeakerId == "narrator" ? "Рассказчик" : speakerLabel.text;
-                DialogueHistory.Add(extras ? extras.Location : gameObject.scene.name, speaker, bodyLabel.text);
-            }
             RefreshButton();
         }
         private void RefreshButton(){if(presenter){presenter.RefreshChoices();return;}nextLabel.text="Далее";nextButton.interactable=intro||index+1<lines.Length;}
