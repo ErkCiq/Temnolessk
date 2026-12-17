@@ -22,6 +22,7 @@ namespace Temnolessk.Gameplay.Narrative
         public string Id { get; private set; }
         public string Speaker { get; private set; }
         public string Text { get; private set; }
+        public IReadOnlyList<DialogueLine> Lines { get; }
         public string BackgroundId { get; private set; }
         public string SourcePassageId { get; private set; }
         public NarrativeNodeKind Kind { get; private set; }
@@ -35,6 +36,7 @@ namespace Temnolessk.Gameplay.Narrative
             NarrativeChoice[] choices, NarrativeAction entryAction, Dictionary<string, string> combatOutcomes)
         {
             Id = data.id;
+            Lines = DialogueLine.Parse(data);
             Speaker = data.speaker ?? string.Empty;
             Text = data.text ?? string.Empty;
             BackgroundId = data.backgroundId ?? string.Empty;
@@ -205,6 +207,7 @@ namespace Temnolessk.Gameplay.Narrative
         public string id;
         public string speaker;
         public string text;
+        public LineDocument[] lines;
         public string backgroundId;
         public string sourcePassageId;
         public string kind;

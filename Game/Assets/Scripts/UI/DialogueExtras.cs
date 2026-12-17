@@ -48,6 +48,19 @@ namespace Temnolessk.UI
             if(!GetComponent<NarrativePresenter>())foreach(var b in nav){var captured=b;b.onClick.AddListener(()=>{if(!Blocked)DialogueHistory.Add(Location,"Ваш выбор",captured.GetComponentInChildren<TMP_Text>().text);});}
             viewport=Rect(hud,"Dialogue scroll viewport",.065f,.18f,.935f,.335f);viewport.gameObject.AddComponent<RectMask2D>();
             var hit=viewport.gameObject.AddComponent<Image>();hit.color=new Color(0,0,0,0);hit.raycastTarget=true;
+            var dialogue = GetComponent<VNDialogue>();
+            if (dialogue && GetComponent<NarrativePresenter>())
+            {
+                // A child handles clicks. Its parent owns drags, so scrolling cancels the click.
+                var target = Rect(viewport, "Advance line", 0, 0, 1, 1);
+                var graphic = target.gameObject.AddComponent<Image>();
+                graphic.color = Color.clear;
+                var advance = target.gameObject.AddComponent<Button>();
+                advance.targetGraphic = graphic;
+                advance.transition = Selectable.Transition.None;
+                advance.navigation = new UnityEngine.UI.Navigation { mode = UnityEngine.UI.Navigation.Mode.None };
+                advance.onClick.AddListener(dialogue.Advance);
+            }
             body.SetParent(viewport,false);bodyText.enableAutoSizing=false;bodyText.overflowMode=TextOverflowModes.Overflow;
             bodyText.raycastTarget=false;bodyText.alignment=TextAlignmentOptions.TopLeft;
             bodyScroll=viewport.gameObject.AddComponent<ScrollRect>();bodyScroll.viewport=viewport;bodyScroll.content=body;bodyScroll.horizontal=false;bodyScroll.movementType=ScrollRect.MovementType.Clamped;
@@ -69,9 +82,15 @@ namespace Temnolessk.UI
             Place(viewport,.065f,.18f,.935f,top-.035f);
             bodyText.fontSize=39*DialoguePreferences.TextScale;RefreshBody();
         }
+        internal void SetSpeakerVisible(bool visible)
+        {
+            if (speaker) speaker.gameObject.SetActive(visible);
+            if (plate) plate.gameObject.SetActive(visible);
+        }
+
         public void RefreshBody()
         {
-            if(!bodyScroll)return;Canvas.ForceUpdateCanvases();
+            if(!bodyScroll)return;bodyScroll.StopMovement();Canvas.ForceUpdateCanvases();
             body.anchorMin=new Vector2(0,1);body.anchorMax=new Vector2(1,1);body.pivot=new Vector2(.5f,1);body.offsetMin=new Vector2(0,-Mathf.Max(viewport.rect.height,bodyText.GetPreferredValues(bodyText.text,viewport.rect.width,0).y+12));body.offsetMax=Vector2.zero;
             bodyScroll.verticalNormalizedPosition=1;
         }

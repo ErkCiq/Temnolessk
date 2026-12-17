@@ -259,7 +259,13 @@
     },
     {
       "id": "pid_55", "sourcePassageId": "55", "backgroundId": "casino",
-      "text": "Вы: Я хотел бы поговорить с владельцем.\n\nУправляющий: Это невозможно. Хозяин не принимает посетителей. Если у вас деловое предложение — оставьте его мне.\n\nВы: А когда он бывает здесь?\n\nУправляющий: Когда считает нужным.\n\nОтвет звучит вежливо, но разговор явно окончен. Охранник у закрытого коридора уже смотрит в вашу сторону.",
+      "lines": [
+        {"id": "ask", "speakerId": "player", "text": "Я хотел бы поговорить с владельцем.", "actors": [{"id": "manager", "spriteId": "manager", "slot": "right", "emotion": "polite"}]},
+        {"id": "refuse", "speakerId": "manager", "speaker": "Управляющий", "text": "Это невозможно. Хозяин не принимает посетителей. Если у вас деловое предложение — оставьте его мне.", "actors": [{"id": "manager", "spriteId": "manager", "slot": "right", "emotion": "polite"}], "visual": "focus"},
+        {"id": "when", "speakerId": "player", "text": "А когда он бывает здесь?", "actors": [{"id": "manager", "spriteId": "manager", "slot": "right", "emotion": "polite"}]},
+        {"id": "close", "speakerId": "manager", "speaker": "Управляющий", "text": "Когда считает нужным.", "actors": [{"id": "manager", "spriteId": "manager", "slot": "right", "emotion": "cold"}], "visual": "dim"},
+        {"id": "look", "speakerId": "narrator", "text": "Ответ звучит вежливо, но разговор явно окончен. Охранник у закрытого коридора уже смотрит в вашу сторону.", "actors": [{"id": "manager", "spriteId": "manager", "slot": "right", "emotion": "cold"}], "sound": "chip"}
+      ],
       "choices": [
         { "id": "manager_hall", "text": "Вернуться в зал.", "targetNodeId": "pid_53" },
         { "id": "manager_leave", "text": "Покинуть казино.", "targetNodeId": "pid_37" }

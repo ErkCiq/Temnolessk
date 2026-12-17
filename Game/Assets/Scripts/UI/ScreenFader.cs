@@ -121,7 +121,7 @@ namespace Temnolessk.UI
                 float remaining = (fromMenu ? .85f : .5f) - (Time.realtimeSinceStartup - blackStart);
                 if (DialoguePreferences.Transitions && remaining > 0) yield return new WaitForSecondsRealtime(remaining);
             }
-            else foreach (var a in music) if (a.Source != null) a.Source.volume = a.Volume;
+            else { PrototypeSaves.ClearPending(); foreach (var a in music) if (a.Source != null) a.Source.volume = a.Volume; }
             yield return Fade(0, fromMenu ? 1.2f : .85f);
             SetBusy(false);
         }
