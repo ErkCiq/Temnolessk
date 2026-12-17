@@ -8,6 +8,7 @@ namespace Temnolessk.UI
     // Rebuild persistent visuals on load. Transient cues only run on a fresh line entry.
     internal sealed class DialogueStage
     {
+        private readonly PortraitLighting portrait;
         private readonly Image[] slots = new Image[3];
         private readonly Image shade;
         private readonly AudioSource audio;
@@ -19,6 +20,7 @@ namespace Temnolessk.UI
             if (layer)
             {
                 shade = Create(layer, "Dialogue lighting", 0f, 1f);
+                portrait = new PortraitLighting(layer);
                 for (int i = 0; i < slots.Length; ++i)
                 {
                     float x = .5f + (i - 1) * .24f;
@@ -33,7 +35,7 @@ namespace Temnolessk.UI
             audio.volume = .35f;
         }
 
-        private static Image Create(Transform parent, string name, float left, float right)
+        internal static Image Create(Transform parent, string name, float left, float right)
         {
             var go = new GameObject(name, typeof(RectTransform), typeof(Image));
             go.layer = parent.gameObject.layer;
@@ -48,9 +50,13 @@ namespace Temnolessk.UI
             return image;
         }
 
-        public void Present(DialogueLine line, bool restoring)
+        public void Tick(float dt) => portrait?.Tick(dt);
+        public void Dispose() => portrait?.Dispose();
+
+        public void Present(DialogueLine line, bool restoring, string background)
         {
             audio.Stop();
+            Sprite pose = null;
             if (shade)
             {
                 foreach (var image in slots)
@@ -73,6 +79,11 @@ namespace Temnolessk.UI
                         if (missing.Add(path)) Debug.Log("Optional dialogue portrait not found: " + path);
                         continue;
                     }
+                    if (actor.Id == "keeper" && actor.Slot == DialogueSlot.Right)
+                    {
+                        pose = sprite;
+                        continue;
+                    }
                     var image = slots[(int)actor.Slot];
                     image.sprite = sprite;
                     float brightness = line.SpeakerId == actor.Id || line.SpeakerId == "narrator" ? 1f : .76f;
@@ -80,6 +91,7 @@ namespace Temnolessk.UI
                     image.enabled = true;
                 }
             }
+            portrait?.Show(pose, background == "tavern", restoring, line.Visual);
             if (restoring || string.IsNullOrEmpty(line.Sound)) return;
             string key = "Dialogue/Sounds/" + line.Sound;
             var clip = Resources.Load<AudioClip>(key);

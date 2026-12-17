@@ -21,6 +21,7 @@ namespace Temnolessk.UI
         public void SetNext(bool enabled, string text)
         {
             nextLabel.text = text;
+            if (extras) CounterHud.Next(nextButton,text);
             nextButton.interactable = enabled;
             nextButton.gameObject.SetActive(enabled);
         }
@@ -44,6 +45,7 @@ namespace Temnolessk.UI
             var line = current.Current;
             logged = current.Complete;
             speakerLabel.text = line.Speaker;
+            extras.EnsureCinema(nextButton);
             extras.SetSpeakerVisible(!string.IsNullOrEmpty(line.Speaker) && line.Text.Length != 0);
             bodyLabel.text = line.Text;
             bodyLabel.maxVisibleCharacters = current.Visible;
@@ -112,20 +114,46 @@ namespace Temnolessk.UI
             index=i;logged=restored;
             speakerLabel.text=lines[i].speaker=="Рассказчик"?"Вы":lines[i].speaker;
             bodyLabel.text=Narration(lines[i].text);bodyLabel.maxVisibleCharacters=0;
-            if(extras)extras.RefreshBody();
+            if(extras)
+            {
+                extras.EnsureCinema(nextButton);
+                extras.SetSpeakerVisible(!string.IsNullOrEmpty(speakerLabel.text));
+                CounterHud.Next(nextButton,"Далее");
+                extras.RefreshBody();
+            }
             bodyLabel.ForceMeshUpdate();nextButton.interactable=true;nextLabel.text="Далее";
             if(restored || (DialoguePreferences.InstantText && (!extras || !extras.Blocked)))Finish();else typing=StartCoroutine(Reveal(bodyLabel.textInfo.characterCount));
         }
         private IEnumerator Reveal(int count, int start = 0)
         {
             float visible = start;
+            float hold = 0;
+            bool paced = cursor != null && cursor.Node.BackgroundId == "tavern";
             yield return null;
             while (visible < count)
             {
                 if (!ScreenFader.IsBusy && (!extras || !extras.Blocked))
                 {
+                    if (hold > 0 && !DialoguePreferences.InstantText)
+                    {
+                        hold -= Time.unscaledDeltaTime;
+                        yield return null;
+                        continue;
+                    }
+                    int previous = (int)visible;
                     visible = DialoguePreferences.InstantText ? count :
                         visible + Time.unscaledDeltaTime * DialoguePreferences.TextSpeed;
+                    if (paced && !DialoguePreferences.InstantText && DialoguePreferences.Transitions)
+                    {
+                        for (int i=previous; i < (int)visible && i < count-1; ++i)
+                        {
+                            char ch=bodyLabel.textInfo.characterInfo[i].character;
+                            if ("…!?.,".IndexOf(ch)<0) continue;
+                            visible=i+1;
+                            hold=ch=='…' ? .26f : ch==',' ? .06f : .13f;
+                            break;
+                        }
+                    }
                     bodyLabel.maxVisibleCharacters = Mathf.Min(count, (int)visible);
                     cursor?.Reveal(bodyLabel.maxVisibleCharacters);
                     if (visible >= count) break;

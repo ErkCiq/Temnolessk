@@ -18,83 +18,472 @@
       ]
     },
     {
-      "id": "pid_27", "sourcePassageId": "27", "backgroundId": "tavern",
-      "text": "Перед вами трактир — старый, но ухоженный. Изнутри доносится гул голосов и запах горячей еды.",
-      "choices": [ { "id": "tavern_continue", "text": "Продолжить.", "targetNodeId": "pid_1" } ]
-    },
-    {
-      "id": "pid_1", "sourcePassageId": "1", "backgroundId": "tavern",
-      "text": "В трактире шумно. За столами сидят возчики, наёмники и люди, которым, кажется, всё равно, где проводить вечер. Смех то и дело перекрывает звон кружек. За стойкой хозяйничает грузный трактирщик. Вы подходите ближе.\n\nТрактирщик: Добрый вечер. Чего желаете, путник?",
+      "id": "pid_27",
+      "sourcePassageId": "27",
+      "backgroundId": "tavern",
       "choices": [
-        { "id": "talk_drinks", "text": "Мне чего-нибудь выпить.", "targetNodeId": "pid_2" },
-        { "id": "talk_city", "text": "Как обстановка в городе?", "targetNodeId": "pid_3" },
-        { "id": "talk_room", "text": "Мне нужно снять комнату.", "targetNodeId": "pid_18" },
-        { "id": "talk_leave", "text": "Мне пора.", "targetNodeId": "pid_4" }
+        {
+          "id": "tavern_continue",
+          "text": "Продолжить.",
+          "targetNodeId": "pid_1"
+        }
+      ],
+      "legacySize": 93,
+      "lines": [
+        {
+          "id": "door",
+          "speakerId": "narrator",
+          "text": "Перед вами старый, ухоженный трактир. За дверью гудят голоса. Пахнет горячей едой.",
+          "visual": "focus",
+          "sound": "door"
+        }
       ]
     },
     {
-      "id": "pid_2", "sourcePassageId": "2", "backgroundId": "tavern", "speaker": "Трактирщик",
-      "text": "Вода — одно золотое. Ром — два. Выбирай.",
+      "id": "pid_1",
+      "sourcePassageId": "1",
+      "backgroundId": "tavern",
       "choices": [
-        { "id": "drinks_rum", "text": "Ром.", "targetNodeId": "pid_5",
-          "conditions": [ { "kind": "gold_at_least", "value": 2 } ],
-          "actions": [ { "kind": "spend_gold", "value": 2 } ] },
-        { "id": "drinks_water", "text": "Вода.", "targetNodeId": "pid_6",
-          "conditions": [ { "kind": "gold_at_least", "value": 1 } ],
-          "actions": [ { "kind": "spend_gold", "value": 1 } ] },
-        { "id": "drinks_leave", "text": "Мне пора.", "targetNodeId": "pid_4" }
+        {
+          "id": "talk_drinks",
+          "text": "Мне чего-нибудь выпить.",
+          "targetNodeId": "pid_2"
+        },
+        {
+          "id": "talk_city",
+          "text": "Как обстановка в городе?",
+          "targetNodeId": "pid_3"
+        },
+        {
+          "id": "talk_room",
+          "text": "Мне нужно снять комнату.",
+          "targetNodeId": "pid_18"
+        },
+        {
+          "id": "talk_leave",
+          "text": "Мне пора.",
+          "targetNodeId": "pid_4"
+        }
+      ],
+      "legacySize": 262,
+      "lines": [
+        {
+          "id": "hall",
+          "speakerId": "narrator",
+          "text": "В трактире шумно. Возчики и наёмники перекрикиваются через столы. Звенят кружки.",
+          "visual": "focus",
+          "sound": "cup"
+        },
+        {
+          "id": "counter",
+          "speakerId": "narrator",
+          "text": "За стойкой грузный трактирщик вытирает руки о фартук. Вы подходите ближе.",
+          "visual": "focus",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ]
+        },
+        {
+          "id": "welcome",
+          "speakerId": "keeper",
+          "text": "Добрый вечер, путник. С дороги, вижу. Чего желаете?",
+          "visual": "focus",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "friendly",
+              "slot": "right"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "pid_3", "sourcePassageId": "3", "backgroundId": "tavern", "speaker": "Трактирщик",
-      "text": "Завтра у бургомистра праздник — именины супруги. Будет приём, музыка, столы ломиться будут. Старый богач умеет устраивать шум, когда дело касается его семьи.",
-      "choices": [ { "id": "city_back", "text": "Ясно.", "targetNodeId": "pid_1" } ]
-    },
-    {
-      "id": "pid_4", "sourcePassageId": "4", "backgroundId": "tavern", "text": "",
+      "id": "pid_2",
+      "sourcePassageId": "2",
+      "backgroundId": "tavern",
       "choices": [
-        { "id": "leave_quest", "text": "Отправиться за ящиком к алхимику.", "targetNodeId": "pid_28",
-          "conditions": [ { "kind": "fact_true", "name": "box_quest_active" }, { "kind": "fact_false", "name": "hunters_combat_resolved" } ] },
-        { "id": "leave_sleep", "text": "Пойти спать.", "targetNodeId": "pid_26" },
-        { "id": "leave_street", "text": "Уйти на улицу.", "targetNodeId": "pid_37" }
+        {
+          "id": "drinks_rum",
+          "text": "Ром.",
+          "targetNodeId": "pid_5",
+          "conditions": [
+            {
+              "kind": "gold_at_least",
+              "value": 2
+            }
+          ],
+          "actions": [
+            {
+              "kind": "spend_gold",
+              "value": 2
+            }
+          ]
+        },
+        {
+          "id": "drinks_water",
+          "text": "Вода.",
+          "targetNodeId": "pid_6",
+          "conditions": [
+            {
+              "kind": "gold_at_least",
+              "value": 1
+            }
+          ],
+          "actions": [
+            {
+              "kind": "spend_gold",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "id": "drinks_leave",
+          "text": "Мне пора.",
+          "targetNodeId": "pid_4"
+        }
+      ],
+      "legacySize": 40,
+      "lines": [
+        {
+          "id": "price",
+          "speakerId": "keeper",
+          "text": "Вода за золотой. Ром за два.",
+          "visual": "focus",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ]
+        },
+        {
+          "id": "drink",
+          "speakerId": "keeper",
+          "text": "Ну, что налить?",
+          "visual": "focus",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "friendly",
+              "slot": "right"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "pid_5", "sourcePassageId": "5", "backgroundId": "tavern",
-      "text": "Вы отсчитываете два золотых. Трактирщик ставит перед вами мутную кружку.",
+      "id": "pid_3",
+      "sourcePassageId": "3",
+      "backgroundId": "tavern",
       "choices": [
-        { "id": "rum_drink", "text": "Отпить из кружки.", "targetNodeId": "pid_8" },
-        { "id": "rum_leave", "text": "Не пить ром.", "targetNodeId": "pid_9" }
+        {
+          "id": "city_back",
+          "text": "Ясно.",
+          "targetNodeId": "pid_1"
+        }
+      ],
+      "legacySize": 157,
+      "lines": [
+        {
+          "id": "news",
+          "speakerId": "keeper",
+          "text": "Завтра у жены бургомистра именины. Уж он-то расстарается! Музыка, гости, столы ломиться будут.",
+          "visual": "focus",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "friendly",
+              "slot": "right"
+            }
+          ]
+        },
+        {
+          "id": "beat",
+          "speakerId": "narrator",
+          "text": "На миг его руки замирают.",
+          "visual": "dim",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "worried",
+              "slot": "right"
+            }
+          ]
+        },
+        {
+          "id": "family",
+          "speakerId": "keeper",
+          "text": "Когда дело касается семьи… старик умеет устроить праздник.",
+          "visual": "focus",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "pid_8", "sourcePassageId": "8", "backgroundId": "tavern",
-      "text": "Первый глоток обжигает горло. На втором вы понимаете, что ром отвратителен: резкий, кислый и крепкий настолько, что хочется проверить, не разбавляли ли его чем-то из конюшни.",
-      "onEnter": [ { "kind": "record_fact", "name": "rum_consumed" } ],
-      "choices": [ { "id": "rum_drunk_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
-    },
-    {
-      "id": "pid_9", "sourcePassageId": "9", "backgroundId": "tavern",
-      "text": "Вы отодвигаете кружку. Трактирщик пожимает плечами — его это, похоже, не заботит.",
-      "choices": [ { "id": "rum_left_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
-    },
-    {
-      "id": "pid_6", "sourcePassageId": "6", "backgroundId": "tavern",
-      "text": "Один золотой исчезает в ладони трактирщика. Он пододвигает вам кружку воды.",
+      "id": "pid_4",
+      "sourcePassageId": "4",
+      "backgroundId": "tavern",
       "choices": [
-        { "id": "water_drink", "text": "Отпить из кружки.", "targetNodeId": "pid_10" },
-        { "id": "water_leave", "text": "Не пить воду.", "targetNodeId": "pid_11" }
+        {
+          "id": "leave_quest",
+          "text": "Отправиться за ящиком к алхимику.",
+          "targetNodeId": "pid_28",
+          "conditions": [
+            {
+              "kind": "fact_true",
+              "name": "box_quest_active"
+            },
+            {
+              "kind": "fact_false",
+              "name": "hunters_combat_resolved"
+            }
+          ]
+        },
+        {
+          "id": "leave_sleep",
+          "text": "Пойти спать.",
+          "targetNodeId": "pid_26"
+        },
+        {
+          "id": "leave_street",
+          "text": "Уйти на улицу.",
+          "targetNodeId": "pid_37"
+        }
+      ],
+      "legacySize": 0,
+      "lines": [
+        {
+          "id": "farewell",
+          "speakerId": "keeper",
+          "text": "Доброго вечера, путник.",
+          "visual": "focus",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "pid_10", "sourcePassageId": "10", "backgroundId": "tavern",
-      "text": "Вода прохладная и чистая. После дороги это почти роскошь.",
-      "choices": [ { "id": "water_drunk_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
+      "id": "pid_5",
+      "sourcePassageId": "5",
+      "backgroundId": "tavern",
+      "choices": [
+        {
+          "id": "rum_drink",
+          "text": "Отпить из кружки.",
+          "targetNodeId": "pid_8"
+        },
+        {
+          "id": "rum_leave",
+          "text": "Не пить ром.",
+          "targetNodeId": "pid_9"
+        }
+      ],
+      "legacySize": 72,
+      "lines": [
+        {
+          "id": "rum",
+          "speakerId": "narrator",
+          "text": "Вы отсчитываете два золотых. Трактирщик ставит перед вами мутную кружку.",
+          "visual": "focus",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ],
+          "sound": "cup"
+        }
+      ]
     },
     {
-      "id": "pid_11", "sourcePassageId": "11", "backgroundId": "tavern",
-      "text": "Вы оставляете кружку нетронутой.",
-      "choices": [ { "id": "water_left_back", "text": "К разговору.", "targetNodeId": "pid_1" } ]
+      "id": "pid_8",
+      "sourcePassageId": "8",
+      "backgroundId": "tavern",
+      "onEnter": [
+        {
+          "kind": "record_fact",
+          "name": "rum_consumed"
+        }
+      ],
+      "choices": [
+        {
+          "id": "rum_drunk_back",
+          "text": "К разговору.",
+          "targetNodeId": "pid_1"
+        }
+      ],
+      "legacySize": 174,
+      "lines": [
+        {
+          "id": "burn",
+          "speakerId": "narrator",
+          "text": "Первый глоток обжигает горло. На втором вы понимаете, что ром отвратителен.",
+          "visual": "focus",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ]
+        },
+        {
+          "id": "taste",
+          "speakerId": "narrator",
+          "text": "Резкий, кислый и такой крепкий, что хочется проверить, не разбавляли ли его чем-нибудь из конюшни.",
+          "visual": "dim",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "suspicious",
+              "slot": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pid_9",
+      "sourcePassageId": "9",
+      "backgroundId": "tavern",
+      "choices": [
+        {
+          "id": "rum_left_back",
+          "text": "К разговору.",
+          "targetNodeId": "pid_1"
+        }
+      ],
+      "legacySize": 81,
+      "lines": [
+        {
+          "id": "aside",
+          "speakerId": "narrator",
+          "text": "Вы отодвигаете кружку. Трактирщик пожимает плечами.",
+          "visual": "focus",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ],
+          "sound": "cup"
+        }
+      ]
+    },
+    {
+      "id": "pid_6",
+      "sourcePassageId": "6",
+      "backgroundId": "tavern",
+      "choices": [
+        {
+          "id": "water_drink",
+          "text": "Отпить из кружки.",
+          "targetNodeId": "pid_10"
+        },
+        {
+          "id": "water_leave",
+          "text": "Не пить воду.",
+          "targetNodeId": "pid_11"
+        }
+      ],
+      "legacySize": 75,
+      "lines": [
+        {
+          "id": "water",
+          "speakerId": "narrator",
+          "text": "Золотой исчезает в ладони трактирщика. Он пододвигает вам кружку воды.",
+          "visual": "focus",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "friendly",
+              "slot": "right"
+            }
+          ],
+          "sound": "cup"
+        }
+      ]
+    },
+    {
+      "id": "pid_10",
+      "sourcePassageId": "10",
+      "backgroundId": "tavern",
+      "choices": [
+        {
+          "id": "water_drunk_back",
+          "text": "К разговору.",
+          "targetNodeId": "pid_1"
+        }
+      ],
+      "legacySize": 57,
+      "lines": [
+        {
+          "id": "fresh",
+          "speakerId": "narrator",
+          "text": "Вода прохладная и чистая. После дороги это почти роскошь.",
+          "visual": "focus",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "friendly",
+              "slot": "right"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pid_11",
+      "sourcePassageId": "11",
+      "backgroundId": "tavern",
+      "choices": [
+        {
+          "id": "water_left_back",
+          "text": "К разговору.",
+          "targetNodeId": "pid_1"
+        }
+      ],
+      "legacySize": 32,
+      "lines": [
+        {
+          "id": "untouched",
+          "speakerId": "narrator",
+          "text": "Вы оставляете кружку нетронутой.",
+          "visual": "dim",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "suspicious",
+              "slot": "right"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "pid_39", "sourcePassageId": "39", "backgroundId": "church",
@@ -136,58 +525,305 @@
       "choices": [ { "id": "crypt_leave", "text": "Тихо подняться обратно.", "targetNodeId": "pid_56" } ]
     },
     {
-      "id": "pid_18", "sourcePassageId": "18", "backgroundId": "tavern", "speaker": "Трактирщик",
-      "text": "Комната стоит восемь золотых. Есть деньги?",
+      "id": "pid_18",
+      "sourcePassageId": "18",
+      "backgroundId": "tavern",
       "choices": [
-        { "id": "room_buy", "text": "Купить комнату за 8 золотых.", "targetNodeId": "pid_20" },
-        { "id": "room_ask_offer", "text": "Попросить место подешевле.", "targetNodeId": "pid_19_offer",
-          "conditions": [ { "kind": "fact_false", "name": "box_quest_active" } ] },
-        { "id": "room_ask_active", "text": "Попросить место подешевле.", "targetNodeId": "pid_19_active",
-          "conditions": [ { "kind": "fact_true", "name": "box_quest_active" } ] },
-        { "id": "room_back", "text": "К разговору.", "targetNodeId": "pid_1" }
+        {
+          "id": "room_buy",
+          "text": "Купить комнату за 8 золотых.",
+          "targetNodeId": "pid_20"
+        },
+        {
+          "id": "room_ask_offer",
+          "text": "Попросить место подешевле.",
+          "targetNodeId": "pid_19_offer",
+          "conditions": [
+            {
+              "kind": "fact_false",
+              "name": "box_quest_active"
+            }
+          ]
+        },
+        {
+          "id": "room_ask_active",
+          "text": "Попросить место подешевле.",
+          "targetNodeId": "pid_19_active",
+          "conditions": [
+            {
+              "kind": "fact_true",
+              "name": "box_quest_active"
+            }
+          ]
+        },
+        {
+          "id": "room_back",
+          "text": "К разговору.",
+          "targetNodeId": "pid_1"
+        }
+      ],
+      "legacySize": 42,
+      "lines": [
+        {
+          "id": "room",
+          "speakerId": "keeper",
+          "text": "Комната обойдётся в восемь золотых.",
+          "visual": "focus",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "speakerId": "keeper",
+          "text": "Деньги-то при вас?",
+          "visual": "dim",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "suspicious",
+              "slot": "right"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "pid_19_offer", "sourcePassageId": "19", "backgroundId": "tavern", "speaker": "Трактирщик",
-      "text": "Есть койка в конюшне — три золотых. Нужно забрать у алхимика ящик. Ничего сложного. Возьмёшься?",
+      "id": "pid_19_offer",
+      "sourcePassageId": "19",
+      "backgroundId": "tavern",
       "choices": [
-        { "id": "quest_accept", "text": "Возьмусь.", "targetNodeId": "pid_25" },
-        { "id": "offer_stable", "text": "Переночевать в конюшне.", "targetNodeId": "pid_24" },
-        { "id": "offer_back", "text": "К разговору.", "targetNodeId": "pid_1" }
+        {
+          "id": "quest_accept",
+          "text": "Возьмусь.",
+          "targetNodeId": "pid_25"
+        },
+        {
+          "id": "offer_stable",
+          "text": "Переночевать в конюшне.",
+          "targetNodeId": "pid_24"
+        },
+        {
+          "id": "offer_back",
+          "text": "К разговору.",
+          "targetNodeId": "pid_1"
+        }
+      ],
+      "legacySize": 95,
+      "lines": [
+        {
+          "id": "hay",
+          "speakerId": "keeper",
+          "text": "Есть койка в конюшне. Три золотых.",
+          "visual": "focus",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ]
+        },
+        {
+          "id": "lower",
+          "speakerId": "narrator",
+          "text": "Трактирщик понижает голос.",
+          "visual": "dim",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "worried",
+              "slot": "right"
+            }
+          ]
+        },
+        {
+          "id": "box",
+          "speakerId": "keeper",
+          "text": "И ещё… Надо забрать у алхимика ящик. Дело нехитрое. Возьмётесь?",
+          "visual": "focus",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "pid_19_active", "sourcePassageId": "19", "backgroundId": "tavern", "text": "",
+      "id": "pid_19_active",
+      "sourcePassageId": "19",
+      "backgroundId": "tavern",
       "choices": [
-        { "id": "active_stable", "text": "Переночевать в конюшне.", "targetNodeId": "pid_24" },
-        { "id": "active_back", "text": "К разговору.", "targetNodeId": "pid_1" }
+        {
+          "id": "active_stable",
+          "text": "Переночевать в конюшне.",
+          "targetNodeId": "pid_24"
+        },
+        {
+          "id": "active_back",
+          "text": "К разговору.",
+          "targetNodeId": "pid_1"
+        }
+      ],
+      "legacySize": 0,
+      "lines": [
+        {
+          "id": "remind",
+          "speakerId": "keeper",
+          "text": "Койка в конюшне стоит три золотых.",
+          "visual": "focus",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "pid_20", "sourcePassageId": "20", "backgroundId": "tavern",
-      "text": "Трактирщик берёт деньги и протягивает вам ключ. Дверь комнаты запирается изнутри.",
-      "onEnter": [ { "kind": "book_lodging", "name": "room" } ],
+      "id": "pid_20",
+      "sourcePassageId": "20",
+      "backgroundId": "tavern",
+      "onEnter": [
+        {
+          "kind": "book_lodging",
+          "name": "room"
+        }
+      ],
       "choices": [
-        { "id": "room_booked_back", "text": "К разговору.", "targetNodeId": "pid_1" },
-        { "id": "room_booked_sleep", "text": "Пора спать.", "targetNodeId": "pid_26" }
+        {
+          "id": "room_booked_back",
+          "text": "К разговору.",
+          "targetNodeId": "pid_1"
+        },
+        {
+          "id": "room_booked_sleep",
+          "text": "Пора спать.",
+          "targetNodeId": "pid_26"
+        }
+      ],
+      "legacySize": 81,
+      "lines": [
+        {
+          "id": "key",
+          "speakerId": "narrator",
+          "text": "Трактирщик берёт деньги и протягивает вам ключ. Дверь комнаты запирается изнутри.",
+          "visual": "dim",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "worried",
+              "slot": "right"
+            }
+          ],
+          "sound": "key"
+        }
       ]
     },
     {
-      "id": "pid_24", "sourcePassageId": "24", "backgroundId": "tavern",
-      "text": "Трактирщик указывает на дверь во двор. В конюшне пахнет сеном и лошадьми, но крыша хотя бы над головой.",
-      "onEnter": [ { "kind": "book_lodging", "name": "stable" } ],
+      "id": "pid_24",
+      "sourcePassageId": "24",
+      "backgroundId": "tavern",
+      "onEnter": [
+        {
+          "kind": "book_lodging",
+          "name": "stable"
+        }
+      ],
       "choices": [
-        { "id": "stable_booked_back", "text": "К разговору.", "targetNodeId": "pid_1" },
-        { "id": "stable_booked_sleep", "text": "Пора спать.", "targetNodeId": "pid_26" }
+        {
+          "id": "stable_booked_back",
+          "text": "К разговору.",
+          "targetNodeId": "pid_1"
+        },
+        {
+          "id": "stable_booked_sleep",
+          "text": "Пора спать.",
+          "targetNodeId": "pid_26"
+        }
+      ],
+      "legacySize": 103,
+      "lines": [
+        {
+          "id": "stable",
+          "speakerId": "narrator",
+          "text": "Трактирщик указывает на дверь во двор. В конюшне пахнет сеном и лошадьми, но крыша хотя бы над головой.",
+          "visual": "focus",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "neutral",
+              "slot": "right"
+            }
+          ]
+        }
       ]
     },
     {
-      "id": "pid_25", "sourcePassageId": "25", "backgroundId": "tavern",
-      "text": "Трактирщик: Вот и славно. Только не задерживайся — ящик нужен сегодня.\n\nОн объясняет дорогу до дома алхимика и просит не задавать лишних вопросов.",
-      "onEnter": [ { "kind": "record_fact", "name": "box_quest_active" } ],
+      "id": "pid_25",
+      "sourcePassageId": "25",
+      "backgroundId": "tavern",
+      "onEnter": [
+        {
+          "kind": "record_fact",
+          "name": "box_quest_active"
+        }
+      ],
       "choices": [
-        { "id": "quest_talk", "text": "К разговору.", "targetNodeId": "pid_1" },
-        { "id": "quest_exit", "text": "Уйти.", "targetNodeId": "pid_4" }
+        {
+          "id": "quest_talk",
+          "text": "К разговору.",
+          "targetNodeId": "pid_1"
+        },
+        {
+          "id": "quest_exit",
+          "text": "Уйти.",
+          "targetNodeId": "pid_4"
+        }
+      ],
+      "legacySize": 146,
+      "lines": [
+        {
+          "id": "today",
+          "speakerId": "keeper",
+          "text": "Вот и славно. Только не задерживайтесь. Ящик нужен сегодня.",
+          "visual": "dim",
+          "speaker": "Трактирщик",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "worried",
+              "slot": "right"
+            }
+          ]
+        },
+        {
+          "id": "route",
+          "speakerId": "narrator",
+          "text": "Он объясняет дорогу до дома алхимика и просит не задавать лишних вопросов.",
+          "visual": "dim",
+          "actors": [
+            {
+              "id": "keeper",
+              "emotion": "suspicious",
+              "slot": "right"
+            }
+          ]
+        }
       ]
     },
     {

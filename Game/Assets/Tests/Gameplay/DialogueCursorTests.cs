@@ -12,6 +12,50 @@ namespace Temnolessk.Gameplay.Tests
         private NarrativeController controller;
         private NarrativeStory story;
         [Test]
+        public void TavernEveryBeatRestoresWithoutEnteringAgain()
+        {
+            Choose("start_continue", "street_tavern", "tavern_continue");
+            Assert.AreEqual(4, controller.GetAvailableChoices().Count);
+            Choose("talk_city");
+            var c = new DialogueCursor(controller.CurrentNode);
+            Assert.AreEqual(3, c.Node.Lines.Count);
+            var before = JsonUtility.ToJson(controller.ExportState());
+            do
+            {
+                c.Reveal(3);
+                var d = JsonUtility.FromJson<DialogueSaveData>(JsonUtility.ToJson(Save(c)));
+                Assert.IsTrue(d.TryRestore(controller, out var copy));
+                Assert.AreEqual(c.Current.Id, copy.Current.Id);
+                Assert.AreEqual(3, copy.Visible);
+                Assert.IsTrue(copy.Finish());
+                Assert.IsFalse(copy.Finish());
+                Assert.AreEqual(before, JsonUtility.ToJson(controller.ExportState()));
+                c.Finish();
+            } while(c.MoveNext());
+            Choose("city_back", "talk_drinks", "drinks_water");
+            Assert.AreEqual(9, controller.State.Gold);
+            var water = Save(new DialogueCursor(controller.CurrentNode));
+            Assert.IsTrue(water.TryRestore(controller, out _));
+            Assert.AreEqual(9, controller.State.Gold);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void TavernR2BlockMigration(bool complete)
+        {
+            Choose("start_continue", "street_tavern", "tavern_continue", "talk_room");
+            var d = Save(new DialogueCursor(controller.CurrentNode));
+            d.dialogue.lineId = "legacy";
+            d.dialogue.complete = complete;
+            d.dialogue.visible = complete ? "Комната стоит восемь золотых. Есть деньги?".Length : 3;
+            Assert.IsTrue(d.TryRestore(controller, out var restored));
+            Assert.AreEqual(complete, restored.AtBoundary);
+            Assert.AreEqual(complete ? "pay" : "room", restored.Current.Id);
+            d.dialogue.visible = 99999;
+            Assert.IsFalse(d.TryRestore(controller, out _));
+            Assert.AreEqual(10, controller.State.Gold);
+        }
+        [Test]
         public void DiskCommitPreservesV2AndRollsBackupOnlyOnSuccess()
         {
             var dir = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));

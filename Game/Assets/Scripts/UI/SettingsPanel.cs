@@ -26,7 +26,7 @@ namespace Temnolessk.UI
         internal SettingsPanel(RectTransform parent,Button style,TMP_Text bodyFont,Action onBack,Action onChanged)
         {
             template=style;font=bodyFont;back=onBack;changed=onChanged;
-            root=Rect(parent,"Settings",0,0,1,1);ImageAt(root,new Color(0,0,0,.88f),true);
+            root=Rect(parent,"Settings",0,0,1,1);ImageAt(root,CinematicSurface.Backdrop,true);
             card=Rect(root,"Settings panel",.12f,.09f,.88f,.91f);Frame(card,Ink);
             Label(card,"Heading","Настройки",.06f,.88f,.94f,.99f,46,Gold,TextAlignmentOptions.Center);
             string[] names={"Графика","Интерфейс","Аудио"};
@@ -168,6 +168,6 @@ namespace Temnolessk.UI
         {var t=Rect(parent,name,x0,y0,x1,y1).gameObject.AddComponent<TextMeshProUGUI>();t.font=font.font;t.fontSharedMaterial=font.fontSharedMaterial;t.text=value;t.color=color;t.alignment=align;t.fontSize=size;t.enableAutoSizing=true;t.fontSizeMin=size*.68f;t.fontSizeMax=size;t.raycastTarget=false;return t;}
         private static RectTransform Rect(RectTransform p,string name,float x0,float y0,float x1,float y1){var r=new GameObject(name,typeof(RectTransform)).GetComponent<RectTransform>();r.SetParent(p,false);r.anchorMin=new Vector2(x0,y0);r.anchorMax=new Vector2(x1,y1);r.offsetMin=r.offsetMax=Vector2.zero;return r;}
         private static Image ImageAt(RectTransform r,Color color,bool raycast){var i=r.gameObject.AddComponent<Image>();i.color=color;i.raycastTarget=raycast;return i;}
-        private static void Frame(RectTransform r,Color c){ImageAt(r,c,true);var o=r.gameObject.AddComponent<Outline>();o.effectColor=Gold;o.effectDistance=new Vector2(2,-2);}
+        private static void Frame(RectTransform r,Color c){CinematicSurface.Paint(ImageAt(r,c,true));}
     }
 }

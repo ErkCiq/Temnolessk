@@ -195,6 +195,21 @@ namespace Temnolessk.Gameplay.Narrative
             {
                 if (version != 3 || mark == null || mark.nodeId != node.Id || mark.visible < 0)
                     return false;
+                // R1/R2 stored each tavern node as a single block. An unfinished
+                // block was not logged yet. Restart its prose without re-entering the node.
+                if (mark.lineId == "legacy" && node.BackgroundId == "tavern" &&
+                    node.Lines[0].Id != "legacy")
+                {
+                    if (mark.visible > node.PreviousBlockLength ||
+                        (mark.complete && mark.visible != node.PreviousBlockLength)) return false;
+                    if (mark.complete)
+                    {
+                        cursor.Index = node.Lines.Count - 1;
+                        cursor.Finish();
+                    }
+                    result = cursor;
+                    return true;
+                }
                 int index = 0;
                 while (index < node.Lines.Count && node.Lines[index].Id != mark.lineId) index++;
                 if (index == node.Lines.Count) return false;

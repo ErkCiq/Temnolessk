@@ -39,7 +39,6 @@ namespace Temnolessk.UI
             speaker=hud.Find("Speaker") as RectTransform;body=hud.Find("Dialogue text") as RectTransform;
             if(!panel||!plate||!speaker||!body)return;
             hudGroup=hud.GetComponent<CanvasGroup>();bodyText=body.GetComponent<TMP_Text>();
-            // Keep the original nine-slice artwork intact, including its center.
             var frame=panel.GetComponent<Image>();
             frame.fillCenter=true;
             frame.raycastTarget=false;
@@ -72,26 +71,41 @@ namespace Temnolessk.UI
             template.onClick.AddListener(OpenPause);
             BuildLog(template);BuildPause(template);BuildEnding(template);ApplyPreferences();
         }
+        private CounterHud counterHud;
+        private Vector2 lastCanvas;
+        internal void EnsureCinema(Button next)
+        {
+            if(counterHud!=null || !panel || !next) return;
+            counterHud=new CounterHud(hud,panel.GetComponent<Image>(),speaker,viewport,bodyText,toggle,next,nav);
+        }
         public void ApplyPreferences()
         {
-            if(!panel)return;float top=.105f+DialoguePreferences.Height;
-            Place(panel,.025f,.105f,.975f,top);
-            var image=panel.GetComponent<Image>();image.fillCenter=true;
-            image.color=image.sprite ? new Color(1,1,1,DialoguePreferences.Opacity) : new Color(.075f,.045f,.045f,DialoguePreferences.Opacity);
-            Place(plate,.045f,top-.04f,.32f,top+.03f);Place(speaker,.06f,top-.033f,.305f,top+.022f);
-            Place(viewport,.065f,.18f,.935f,top-.035f);
-            bodyText.fontSize=39*DialoguePreferences.TextScale;RefreshBody();
+            if(counterHud!=null) RefreshBody();
         }
         internal void SetSpeakerVisible(bool visible)
         {
-            if (speaker) speaker.gameObject.SetActive(visible);
-            if (plate) plate.gameObject.SetActive(visible);
+            if(speaker) speaker.gameObject.SetActive(visible);
+            if(plate) plate.gameObject.SetActive(false);
+        }
+
+        private void LateUpdate()
+        {
+            if(counterHud==null || hud.rect.size==lastCanvas) return;
+            float position=bodyScroll.verticalNormalizedPosition;
+            RefreshBody();
+            bodyScroll.verticalNormalizedPosition=position;
         }
 
         public void RefreshBody()
         {
-            if(!bodyScroll)return;bodyScroll.StopMovement();Canvas.ForceUpdateCanvases();
-            body.anchorMin=new Vector2(0,1);body.anchorMax=new Vector2(1,1);body.pivot=new Vector2(.5f,1);body.offsetMin=new Vector2(0,-Mathf.Max(viewport.rect.height,bodyText.GetPreferredValues(bodyText.text,viewport.rect.width,0).y+12));body.offsetMax=Vector2.zero;
+            if(!bodyScroll)return;
+            bodyScroll.StopMovement();
+            Canvas.ForceUpdateCanvases();
+            lastCanvas=hud.rect.size;
+            counterHud?.Layout();
+            body.anchorMin=new Vector2(0,1);body.anchorMax=new Vector2(1,1);body.pivot=new Vector2(.5f,1);
+            float needed=bodyText.GetPreferredValues(bodyText.text,viewport.rect.width,0).y+12;
+            body.offsetMin=new Vector2(0,-Mathf.Max(viewport.rect.height,needed));body.offsetMax=Vector2.zero;
             bodyScroll.verticalNormalizedPosition=1;
         }
         public void BeginIntro(Sprite street)
@@ -135,20 +149,29 @@ namespace Temnolessk.UI
         private void CloseHistory(){if(modalBusy)return;AnimateModal(modal,null,()=>{history=false;SetHudVisible(true);});}
         private RectTransform Overlay(string name)
         {
-            var r=Rect((RectTransform)transform,name,0,0,1,1);var image=r.gameObject.AddComponent<Image>();image.color=new Color(0,0,0,.92f);image.raycastTarget=true;return r;
+            var r=Rect((RectTransform)transform,name,0,0,1,1);var image=r.gameObject.AddComponent<Image>();image.color=CinematicSurface.Backdrop;image.raycastTarget=true;return r;
         }
         private RectTransform Card(RectTransform parent,string name,float x0,float y0,float x1,float y1)
         {
             var r=Rect(parent,name,x0,y0,x1,y1);var im=r.gameObject.AddComponent<Image>();im.color=new Color(.07f,.045f,.04f,1);im.raycastTarget=true;
-            var outline=r.gameObject.AddComponent<Outline>();outline.effectColor=Gold;outline.effectDistance=new Vector2(2,-2);return r;
+            CinematicSurface.Paint(im);return r;
         }
         private void Heading(RectTransform parent,string value)
-        {var t=Text(Rect(parent,"Heading",.08f,.84f,.92f,.97f),value,48);t.alignment=TextAlignmentOptions.Center;t.color=Gold;}
+        {var t=Text(Rect(parent,"Heading",.08f,.84f,.92f,.97f),value,48);t.alignment=TextAlignmentOptions.Center;t.color=CinematicSurface.Gold;
+            if(parent.name=="Pause panel")
+            {
+                var rule=Rect(parent,"Divider",.28f,.834f,.72f,.836f);
+                var ink=rule.gameObject.AddComponent<Image>();ink.raycastTarget=false;ink.color=Gold;
+                var gem=Rect(parent,"Diamond",.26f,.835f,.26f,.835f);
+                gem.sizeDelta=Vector2.one*10;gem.localRotation=Quaternion.Euler(0,0,45);
+                ink=gem.gameObject.AddComponent<Image>();ink.raycastTarget=false;ink.color=CinematicSurface.Gold;
+            }
+        }
         private void BuildLog(Button template)
         {
             modal=Overlay("Dialogue history");var card=Card(modal,"History panel",.09f,.07f,.91f,.93f);Heading(card,"История диалогов");
             var view=Rect(card,"History viewport",.07f,.16f,.92f,.82f);view.gameObject.AddComponent<RectMask2D>();var hit=view.gameObject.AddComponent<Image>();hit.color=Color.clear;
-            var content=Rect(view,"Entries",0,1,1,1);content.pivot=new Vector2(.5f,1);logText=Text(content,"",36);logText.richText=false;
+            var content=Rect(view,"Entries",0,1,1,1);content.pivot=new Vector2(.5f,1);logText=Text(content,"",33);logText.lineSpacing=5;logText.richText=false;
             logScroll=view.gameObject.AddComponent<ScrollRect>();logScroll.viewport=view;logScroll.content=content;logScroll.horizontal=false;logScroll.movementType=ScrollRect.MovementType.Clamped;
             var track=Rect(card,"Scrollbar",.94f,.16f,.96f,.82f);var trackImage=track.gameObject.AddComponent<Image>();trackImage.color=new Color(.25f,.18f,.13f);
             var area=Rect(track,"Sliding area",0,0,1,1);var handle=Rect(area,"Handle",0,0,1,1);var hi=handle.gameObject.AddComponent<Image>();hi.color=Gold;

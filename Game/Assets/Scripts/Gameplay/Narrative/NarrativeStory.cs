@@ -22,6 +22,7 @@ namespace Temnolessk.Gameplay.Narrative
         public string Id { get; private set; }
         public string Speaker { get; private set; }
         public string Text { get; private set; }
+        internal int PreviousBlockLength { get; }
         public IReadOnlyList<DialogueLine> Lines { get; }
         public string BackgroundId { get; private set; }
         public string SourcePassageId { get; private set; }
@@ -37,8 +38,10 @@ namespace Temnolessk.Gameplay.Narrative
         {
             Id = data.id;
             Lines = DialogueLine.Parse(data);
-            Speaker = data.speaker ?? string.Empty;
-            Text = data.text ?? string.Empty;
+            Speaker = string.IsNullOrEmpty(data.speaker) && data.lines != null && data.lines.Length > 0
+                ? Lines[0].Speaker : data.speaker ?? string.Empty;
+            PreviousBlockLength = data.legacySize;
+            Text = data.lines == null || data.lines.Length == 0 ? data.text ?? string.Empty : string.Join("\n\n", System.Linq.Enumerable.Select(Lines, l => l.Text));
             BackgroundId = data.backgroundId ?? string.Empty;
             SourcePassageId = data.sourcePassageId ?? string.Empty;
             Kind = kind;
@@ -208,6 +211,7 @@ namespace Temnolessk.Gameplay.Narrative
         public string speaker;
         public string text;
         public LineDocument[] lines;
+        public int legacySize;
         public string backgroundId;
         public string sourcePassageId;
         public string kind;

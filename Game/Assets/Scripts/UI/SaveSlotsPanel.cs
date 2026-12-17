@@ -20,8 +20,8 @@ namespace Temnolessk.UI
         public SaveSlotsPanel(RectTransform parent,Button style,TMP_Text body,Action onBack,bool confirmLoad=false)
         {
             template=style;font=body;back=onBack;this.confirmLoad=confirmLoad;
-            Root=Rect(parent,"Save slots",0,0,1,1);Image(Root,new Color(0,0,0,.92f));
-            card=Rect(Root,"Slots panel",.13f,.08f,.87f,.92f);Image(card,Ink);var outline=card.gameObject.AddComponent<Outline>();outline.effectColor=Gold;outline.effectDistance=new Vector2(2,-2);
+            Root=Rect(parent,"Save slots",0,0,1,1);Image(Root,CinematicSurface.Backdrop);
+            card=Rect(Root,"Slots panel",.13f,.08f,.87f,.92f);CinematicSurface.Paint(Image(card,Ink));
             heading=Text(card,"",.05f,.86f,.95f,.98f,46,Gold);
             for(int i=0;i<slots.Length;i++){int slot=i+1;float x=.05f+(i%3)*.305f;float y=.64f-(i/3)*.21f;slots[i]=Make(card,"",x,y,x+.29f,y+.18f,()=>Choose(slot),30);}
             status=Text(card,"",.05f,.10f,.95f,.22f,28,Gold);

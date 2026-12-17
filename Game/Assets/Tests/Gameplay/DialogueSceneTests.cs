@@ -22,6 +22,37 @@ namespace Temnolessk.Gameplay.Tests
         private Component presenter;
         private bool ownsSession;
         [UnityTest]
+        public IEnumerator TavernPortraitSurvivesLoadAndExposesFourAnswers()
+        {
+            if (SceneManager.GetSceneByName("TownSquare").isLoaded ||
+                Resources.FindObjectsOfTypeAll<GameSession>().Any(s => s.gameObject.scene.IsValid()))
+                Assert.Ignore("Use an isolated Play Mode scene.");
+            ownsSession = true;
+            foreach (var emotion in new[] {"neutral","friendly","worried","suspicious"})
+                Assert.IsNotNull(Resources.Load<Sprite>("Dialogue/Actors/keeper/" + emotion));
+            foreach (var cue in new[] {"door","cup","key"})
+                Assert.IsNotNull(Resources.Load<AudioClip>("Dialogue/Sounds/" + cue));
+            var story = NarrativeStory.LoadJson(Resources.Load<TextAsset>("Narrative/FirstDaySlice").text);
+            using (var game = new NarrativeController(story, new GameState()))
+            {
+                game.StartNewGame();
+                foreach (var id in new[] {"start_continue","street_tavern","tavern_continue"})
+                    Assert.IsTrue(game.TryChoose(id));
+                var c = new DialogueCursor(game.CurrentNode);
+                do { c.Finish(); } while(c.MoveNext());
+                yield return LoadAt(new DialogueSaveData { version = 3, scene = "TownSquare",
+                    narrative = game.ExportState(), dialogue = c.Capture(),
+                    history = c.Node.Lines.Select(l=>l.Text).ToArray() });
+                Assert.AreEqual(4, AnswerCount());
+                Assert.AreEqual(3, Capture().history.Length);
+                var layer = view.transform.Find("CharacterLayer");
+                var image = Type.GetType("UnityEngine.UI.Image, UnityEngine.UI", true);
+                Assert.IsTrue(layer.GetComponentsInChildren(image, true)
+                    .Any(img => ((Behaviour)img).enabled &&
+                        image.GetProperty("sprite").GetValue(img) is Sprite sprite && sprite.name=="friendly"));
+            }
+        }
+        [UnityTest]
         public IEnumerator DisablingDuringTypingResumesExactlyOnce()
         {
             if (SceneManager.GetSceneByName("TownSquare").isLoaded ||

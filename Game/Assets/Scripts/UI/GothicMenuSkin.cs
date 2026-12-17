@@ -18,7 +18,9 @@ namespace Temnolessk.UI
         {
             var skin = Resources.Load<Sprite>("TemnolesskGothic/button_hover");
             if (content != null) { content.alpha = 1f; content.interactable = false; content.blocksRaycasts = false; }
-            AddIntro(transform.Find("Title"));
+            var title=transform.Find("Title");
+            if(title && title.TryGetComponent<TMPro.TMP_Text>(out var wordmark)) wordmark.color=CinematicSurface.Gold;
+            AddIntro(title);
             if (buttons != null) foreach (var b in buttons)
             {
                 if (b == null) continue;
@@ -44,6 +46,12 @@ namespace Temnolessk.UI
                     b.transition = Selectable.Transition.ColorTint;
                 }
                 if (b.GetComponent<AnimatedButton>() == null) b.gameObject.AddComponent<AnimatedButton>();
+                var rect=(RectTransform)b.transform;
+                float y=(rect.anchorMin.y+rect.anchorMax.y)*.5f;
+                rect.anchorMin=new Vector2(.352f,y-.036f);
+                rect.anchorMax=new Vector2(.648f,y+.036f);
+                rect.offsetMin=rect.offsetMax=Vector2.zero;
+                CounterHud.Label(b,34);
                 AddIntro(b.transform);
             }
             music = GetComponent<AudioSource>();

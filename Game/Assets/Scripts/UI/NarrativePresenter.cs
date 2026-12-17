@@ -29,6 +29,9 @@ namespace Temnolessk.UI
         private LocationMusic music;
         private Button[] buttons;
         private string background;
+        private Sprite counter;
+        internal bool AtCounter => cursor != null && cursor.Node.BackgroundId == "tavern" &&
+            cursor.Current.Actors.Any(a => a.Id == "keeper" && a.Slot == DialogueSlot.Right);
         private bool moving, fighting, failed;
         public bool Busy => moving || fighting;
         internal NarrativeStory Story => controller.Story;
@@ -73,7 +76,14 @@ namespace Temnolessk.UI
         private void PresentLine(bool restored)
         {
             HideChoices();
-            stage.Present(cursor.Current, restored);
+            if (cursor.Node.BackgroundId == "tavern")
+            {
+                var hall=artwork.FirstOrDefault(a=>a.id=="tavern")?.sprite;
+                if (AtCounter && !counter) counter=Resources.Load<Sprite>("Dialogue/Counter");
+                var shot=AtCounter && counter ? counter : hall;
+                if (shot) cover.SetSprite(shot);
+            }
+            stage.Present(cursor.Current, restored, cursor.Node.BackgroundId);
             view.ShowNarrative(cursor);
         }
 
@@ -90,8 +100,11 @@ namespace Temnolessk.UI
             if(choices.Count==1){view.SetNext(true,choices[0].Text);return;}
             view.SetNext(false,"Далее");
             for(int i=0;i<choices.Count&&i<buttons.Length;i++){
-                var owner=cursor;var c=choices[i];var b=buttons[i];float width=.91f/choices.Count;var r=(RectTransform)b.transform;r.anchorMin=new Vector2(.045f+i*width,.012f);r.anchorMax=new Vector2(.045f+(i+1)*width-.009f,.099f);r.offsetMin=r.offsetMax=Vector2.zero;
-                var label=b.GetComponentInChildren<TMP_Text>(true);label.text=c.Text;label.enableAutoSizing=true;label.fontSizeMin=18;label.fontSizeMax=32;
+                var owner=cursor;var c=choices[i];var b=buttons[i];
+                CounterHud.Choice((RectTransform)b.transform,i,choices.Count);
+                var label=b.GetComponentInChildren<TMP_Text>(true);
+                label.text=c.Text;
+                CounterHud.Label(b,29);
                 b.onClick=new Button.ButtonClickedEvent();b.onClick.AddListener(()=>{ if(owner == cursor && view.TryConsumeInput()) Choose(c); });b.interactable=true;b.gameObject.SetActive(true);
             }
         }
@@ -149,6 +162,12 @@ namespace Temnolessk.UI
             if(resolved)Render();
             else {failed=true;Debug.LogWarning("Combat did not resolve: "+id);RefreshChoices();}
         }
-        private void OnDestroy(){if(controller!=null){controller.ChoicesChanged-=RefreshChoices;controller.Dispose();}}
+        private void Update()
+        {
+            if (stage != null && !Busy && !extras.Blocked && !ScreenFader.IsBusy)
+                stage.Tick(Time.unscaledDeltaTime);
+        }
+
+        private void OnDestroy(){stage?.Dispose();if(controller!=null){controller.ChoicesChanged-=RefreshChoices;controller.Dispose();}}
     }
 }
